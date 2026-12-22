@@ -4,6 +4,16 @@ import { fitBubble, distToRect, lineToRect, type Rect } from '../../src/ui/fit';
 const rect = (l: number, t: number, r: number, b: number): Rect => ({ l, t, r, b });
 
 describe('fitBubble', () => {
+  it('keeps to the middle when asked to, unless moving is worth it', () => {
+    const sides = [rect(0, 280, 110, 320), rect(280, 280, 390, 320)];
+    const free = fitBubble({ W: 390, H: 600, x: 195, obstacles: sides, maxR: 80, prefY: 300 });
+    const kept = fitBubble({ W: 390, H: 600, x: 195, obstacles: sides, maxR: 80, prefY: 300, stay: 0.2 });
+    expect(Math.abs(kept.y - 300)).toBeLessThan(Math.abs(free.y - 300));
+    // answers that nearly meet in the middle: it moves all the same
+    const wide = [rect(0, 280, 185, 320), rect(205, 280, 390, 320)];
+    expect(Math.abs(fitBubble({ W: 390, H: 600, x: 195, obstacles: wide, maxR: 80, prefY: 300, stay: 0.2 }).y - 300)).toBeGreaterThan(40);
+  });
+
   it('keeps the designed size and height when there is room', () => {
     const f = fitBubble({ W: 1280, H: 720, x: 640, obstacles: [rect(600, 20, 680, 60)], maxR: 150, prefY: 400 });
     expect(f).toEqual({ y: 400, r: 150 });

@@ -1,0 +1,476 @@
+# The path for HSK 2: carries on from path-hsk1.txt, whose 300 words are all taught by now and are
+# used freely here. Built into src/content/generated/path.json by `npm run build:content`, which
+# checks that every word is an HSK word taught in this lesson or an earlier one.
+#
+#   unit <id> | <English title> | <Chinese title> | <syllabus topic>
+#   note <a paragraph of the unit's culture note>
+#   lesson <id> | <English title>
+#   new <the lesson's new words, separated by spaces>
+#   say <speaker> | <Chinese, words separated by spaces> | <English>      a line of the lesson's dialogue
+#   build <role-tagged chunks, as in sentences.tsv> | <English>          a sentence to put in order
+#     (then, for each other order that is also right:  | T S V O)
+#   grammar, ex, make: the grammar card and the sentences to say, as in path-hsk1.txt
+#
+# In dialogue, a name that is not an HSK word is written {characters=pinyin}.
+#
+# 过 is two words at this level: 过 is guò (to cross; to spend time), and the particle (去过, have
+# been to) is written 过=guo.
+#
+# Status: a first draft. No Chinese speaker has reviewed it yet. The topics follow the outline used
+# for HSK 1, which is to be checked against the official 2025 syllabus.
+
+unit people | New people | 新朋友 | Basic information: personal information (个人信息)
+note 位 is the polite measure word for people. 这位老师 is more respectful than 这个老师, and a restaurant will ask 几位？, "how many of you?"
+note 姓 is a verb as well as a noun: 我姓李, "my surname is Li". To ask politely, say 您贵姓？, literally "your honourable surname?"
+
+lesson people-1 | A new classmate
+new 介绍 位 姓 姓名 班 高中 跟 一起 爱好 从小
+say A | 大家 好 ！ 我 介绍 一下 ， 这 位 是 我们 班 的 新 同学 。 | Hello, everyone! Let me introduce someone: this is a new student in our class.
+say B | 大家 好 ！ 我 姓 {李=Lǐ} ， 叫 {李明=Lǐ Míng} 。 | Hello, everyone! My surname is Li, and I'm called Li Ming.
+say C | 你好 ！ 我 叫 {王丽=Wáng Lì} 。 你 的 爱好 是 什么 ？ | Hi! I'm Wang Li. What are your hobbies?
+say B | 唱 歌 。 我 从小 喜欢 唱 歌 。 | Singing. I've loved singing since I was little.
+say C | 我 也 喜欢 ！ 星期 六 我 跟 高中 同学 一起 去 唱 歌 ， 你 来 吗 ？ | Me too! On Saturday I'm going singing with some friends from high school. Do you want to come?
+say B | 好 ！ 谢谢 你 ！ | I'd love to! Thank you!
+say A | {李明=Lǐ Míng} ， 请 在 这儿 写 一下 你 的 姓名 。 | Li Ming, please write your full name here.
+build 你/S 姓/V 什么/O ？ | What's your surname?
+build 我/S 介绍/V 一下/O 。 | Let me make an introduction.
+build 这+位/S 是/V 我们+班+的+老师/O 。 | This is our class's teacher.
+build 我/S 跟+高中+同学+一起/A 唱/V 歌/O 。 | I sing with my high school classmates.
+grammar Together: 跟…一起 | 跟 with a person, then 一起, then the verb: 我跟朋友一起去, "I'm going with a friend". The company comes before the action, like the place and the time.
+ex 我 跟 妈妈 一起 做饭 。 | I cook with my mum.
+ex 你 想 跟 我们 一起 去 吗 ？ | Do you want to go with us?
+make 我 想 跟 你 一起 去 商店 。 | I want to go to the shop with you. | 我 要 跟 你 一起 去 商店 。
+make 那 位 女士 姓 什么 ？ | What's that lady's surname? | 那个 女士 姓 什么 ？
+make 他 喜欢 听 歌 ， 也 喜欢 读书 。 | He likes listening to music, and he likes reading too. | 他 喜欢 听 歌 ， 他 也 喜欢 读书 。 | 他 喜欢 听 歌 ， 也 喜欢 看 书 。 | 他 喜欢 听 歌 ， 他 也 喜欢 看 书 。
+
+lesson people-2 | Which one is you?
+new 个子 高 最 男孩儿 女孩儿 比 笑 着 眼睛 那么
+say A | 你 看 ， 这些 是 我 的 高中 同学 。 | Look, these are my high school classmates.
+say B | 哪个 是 你 ？ 个子 最 高 的 那个 男孩儿 吗 ？ | Which one is you? The tallest boy?
+say A | 不 是 ， 我 没有 他 那么 高 。 | No, I'm not as tall as him.
+say B | 这个 笑 着 的 女孩儿 是 谁 ？ 她 的 眼睛 真 大 ！ | Who's this girl who's smiling? She has such big eyes!
+say A | 她 是 我 姐姐 ， 比 我 大 一 岁 。 | That's my sister. She's a year older than me.
+say B | 你 在 哪儿 呢 ？ | So where are you?
+say A | 我 在 她 后 边 ， 你 看 不 见 我 ！ | Behind her. You can't see me!
+build 他/S 比+我/A 高/V 。 | He's taller than me.
+build 那个+男孩儿/S 个子/S 很/A 高/V 。 | That boy is tall.
+build 她+的+眼睛/S 真/A 大/V ！ | She has such big eyes!
+build 我/S 没有+他/A 那么/A 高/V 。 | I'm not as tall as him.
+grammar Comparing: 比 | A 比 B, then the describing word: 他比我高, "he's taller than me". Don't add 很. How much goes at the end: 他比我大三岁, "he's three years older than me". | For "not as … as", use 没有: 我没有他高.
+ex 今天 比 昨天 冷 。 | Today is colder than yesterday.
+ex 我 哥哥 比 我 大 三 岁 。 | My older brother is three years older than me.
+make 火车 比 飞机 便宜 。 | The train is cheaper than the plane.
+make 你 的 眼睛 比 我 的 大 。 | Your eyes are bigger than mine. | 你 眼睛 比 我 大 。 | 你 的 眼睛 比 我 大 。
+
+unit city | Around town | 在路上 | Daily life: transport (交通出行)
+note 离 gives the distance between two places: 我家离学校很近, "my home is near the school". 从…到… gives a start and an end: 从我家到学校, "from my home to the school".
+note 公交车 is the city bus. 站 is any stop or station, so it follows the kind of transport: 地铁站, a subway station.
+note Many Chinese cities have a subway, and its announcements are usually made in both Chinese and English.
+
+lesson city-1 | Asking the way
+new 路 往 走 左 右 左边 右边 旁边 远 离 就
+say A | 请问 ， 书店 离 这儿 远 吗 ？ | Excuse me, is the bookshop far from here?
+say B | 不 远 ， 走 十 分钟 就 到 了 。 | No, it's just a ten-minute walk.
+say A | 我 不 认识 路 。 怎么 走 ？ | I don't know the way. How do I get there?
+say B | 你 往 前 走 ， 看见 医院 就 往 右 走 。 | Go straight on, and when you see the hospital, go right.
+say A | 往 左 走 ？ | Go left?
+say B | 不 ， 往 右 走 ！ 书店 在 路 的 右边 ， 旁边 有 一 个 超市 。 | No, go right! The bookshop is on the right-hand side of the road, with a supermarket next to it.
+say A | 好 ， 谢谢 您 ！ | Got it, thank you!
+build 书店/S 离+这儿/P 远/V 吗/X ？ | Is the bookshop far from here?
+build 你/S 往+左/P 走/V 。 | Go left.
+build 医院/S 在/V 左边/P 。 | The hospital is on the left.
+build 超市/S 在/V 书店+旁边/P 。 | The supermarket is next to the bookshop.
+grammar How far: 离 | A 离 B, then 远 or 近: 我家离学校很远, "my home is far from the school". 离 goes between the two places; there is no 是 and no 从.
+ex 医院 离 我 家 不 远 。 | The hospital isn't far from my home.
+ex 学校 离 这儿 有点儿 远 。 | The school is a bit far from here.
+make 你 家 离 学校 远 吗 ？ | Is your home far from the school? | 你 的 家 离 学校 远 吗 ？
+make 商店 在 医院 右边 。 | The shop is to the right of the hospital. | 商店 在 医院 的 右边 。
+make 你 看见 右边 那个 饭店 了 吗 ？ | Do you see that restaurant on the right? | 你 看见 右边 的 那个 饭店 了 吗 ？ | 你 看见 右边 的 饭店 了 吗 ？
+
+lesson city-2 | Getting to work
+new 每 地铁 快 从 站 近 走路 公交车 慢 车站 打车
+say A | 你 每 天 怎么 来 上班 ？ | How do you get to work every day?
+say B | 坐 地铁 。 地铁 很 快 ， 从 我 家 到 公司 二 十 分钟 。 | By subway. It's fast: twenty minutes from my home to the office.
+say A | 你 家 离 地铁 站 近 吗 ？ | Is your home near a subway station?
+say B | 很 近 ， 走路 五 分钟 。 你 呢 ？ | Yes, five minutes on foot. And you?
+say A | 我 每 天 坐 公交车 。 公交车 太 慢 了 ！ | I take the bus every day. It's so slow!
+say B | 你 今天 真 早 ！ | You're early today!
+say A | 今天 车站 人 太 多 了 ， 我 是 打车 来 的 。 | There were too many people at the bus stop today, so I came by taxi.
+build 我/S 每+天/T 坐/V 地铁/O 。 | I take the subway every day. | T S V O
+build 我+家/S 离+车站/P 很/A 近/V 。 | My home is near the bus stop.
+build 公交车/S 比+地铁/A 慢/V 。 | The bus is slower than the subway.
+build 我们/S 打车/V 去/V 吧/X ！ | Let's take a taxi!
+grammar From … to …: 从…到… | 从 marks the start and 到 the end, for places and for times: 从家到公司, "from home to the office"; 从八点到十点, "from eight to ten". The pair goes before the verb.
+ex 从 这儿 到 车站 ， 走路 要 十 分钟 。 | From here to the station it's ten minutes on foot.
+ex 我 从 八 点 到 十 二 点 上课 。 | I have classes from eight to twelve.
+make 从 学校 到 医院 远 吗 ？ | Is it far from the school to the hospital? | 学校 离 医院 远 吗 ？ | 医院 离 学校 远 吗 ？
+make 他 每 天 走路 去 学校 。 | He walks to school every day. | 他 每 天 走路 上学 。 | 他 每 天 走路 去 上学 。 | 他 每 天 都 走路 去 学校 。 | 他 每 天 都 走路 上学 。 | 他 每 天 都 走路 去 上学 。
+
+unit home | At home | 在家里 | Daily life: interaction, polite behaviour (交往)
+note 一楼 is the floor at street level, and floors are counted up from there. So 五楼, the fifth floor, is what people in Britain would call the fourth.
+note In many homes guests change into slippers at the door. When visiting, people often bring a small gift, such as fruit.
+note 爷爷 and 奶奶 are the father's parents. The mother's parents have other names, which vary by region: 外公 and 外婆, or 姥爷 and 姥姥 in the north.
+
+lesson home-1 | Come on in
+new 楼 门口 进来 不好意思 门 坏 进 等 一会儿 下去 进去
+say A | 喂 ， 我 到 了 ， 在 你们 楼 的 门口 。 | Hi, I'm here, at the entrance to your building.
+say B | 你 进来 吧 ， 我 家 在 五 楼 。 | Come in, we're on the fifth floor.
+say A | 不好意思 ， 门 坏 了 ， 我 进 不 去 。 | Sorry, the door's broken and I can't get in.
+say B | 你 等 一会儿 ， 我 下去 。 | Wait a moment, I'll come down.
+say B | 门 开 了 ！ 外边 冷 ， 我们 进去 吧 。 | It's open! It's cold out here, let's go in.
+say A | 谢谢 ！ 这些 水果 是 给 你们 的 。 | Thanks! This fruit is for you.
+say B | 谢谢 你 ！ 来 ， 请 进 ！ | Thank you! Come on in!
+build 我/S 在+门口/P 等/V 你/O 。 | I'll wait for you at the entrance.
+build 我+家/S 在/V 五+楼/P 。 | My home is on the fifth floor.
+build 门/S 坏/V 了/X 。 | The door is broken.
+build 请/A 进来/V 喝/V 茶/O 。 | Please come in and have some tea.
+grammar Coming or going: 来 and 去 | After a verb of movement, 来 means towards the speaker and 去 away from them. 进来 is "come in", said by someone inside; 进去 is "go in", said by someone outside.
+ex 外边 很 冷 ， 快 进来 ！ | It's cold outside, come in quickly!
+ex 你 进去 吧 ， 我 在 这儿 等 。 | You go in, I'll wait here.
+make 不好意思 ， 我 来 晚 了 。 | Sorry, I'm late. | 对不起 ， 我 来 晚 了 。
+make 我 的 电脑 坏 了 。 | My computer is broken. | 我 电脑 坏 了 。
+
+lesson home-2 | Grandpa's paintings
+new 画 爷爷 已经 身体 奶奶 经常 教 丈夫 小孩儿 妻子
+say A | 你 家 的 画 真 漂亮 ！ 是 谁 画 的 ？ | The paintings in your home are beautiful! Who painted them?
+say B | 是 我 爷爷 画 的 。 他 已经 八 十 岁 了 。 | My grandpa did. He's already eighty.
+say A | 他 身体 好 吗 ？ | Is he in good health?
+say B | 很 好 ， 他 每 天 早上 跟 奶奶 一起 去 买 菜 。 | Yes, he and Grandma go out to buy food together every morning.
+say A | 你 也 会 画 画 吗 ？ | Can you paint too?
+say B | 会 一点儿 。 爷爷 经常 教 我 和 我 丈夫 。 | A little. Grandpa often teaches my husband and me.
+say A | 那个 小孩儿 是 谁 ？ | Who's that child?
+say B | 是 我 哥哥 的 女儿 。 哥哥 和 他 妻子 今天 上班 ， 孩子 就 来 我们 家 玩 。 | My brother's daughter. He and his wife are at work today, so she's come over to ours.
+build 我+爷爷/S 已经/A 八+十+岁/V 了/X 。 | My grandpa is already eighty.
+build 我+奶奶/S 身体/S 很/A 好/V 。 | My grandma is in good health.
+build 爷爷/S 经常/A 教/V 我/O 画+画/O 。 | Grandpa often teaches me to paint.
+build 他+妻子/S 在+医院/P 工作/V 。 | His wife works at a hospital.
+grammar 是…的 for the details of what happened | When something has already happened and you want to say who, when, where or how, put 是 before that detail and 的 at the end: 我是坐地铁来的, "I came by subway". | That you came is not news; how you came is.
+ex 这些 菜 是 谁 做 的 ？ | Who made these dishes?
+ex 我 是 坐 地铁 来 的 。 | I came by subway.
+make 你 是 怎么 来 的 ？ | How did you get here? | 你 怎么 来 的 ？ | 你 是 怎么 来 这儿 的 ？ | 你 怎么 来 这儿 的 ？
+make 他 妻子 已经 下班 了 。 | His wife has already finished work. | 他 的 妻子 已经 下班 了 。
+make 我 的 爱好 是 画 画 。 | My hobby is painting.
+
+unit cafe | Eating out | 去饭馆 | Daily life: food and drink (饮食)
+note What English calls black tea is 红茶, "red tea", in Chinese: it is named after the colour of the drink, not of the leaves.
+note 还是 means "or" in a question that offers a choice: 你喝茶还是喝咖啡？ It already makes the sentence a question, so there is no 吗 at the end.
+note Dishes in a Chinese restaurant are usually put in the middle of the table for everyone to share.
+
+lesson cafe-1 | Tea or coffee?
+new 前面 咖啡 还是 因为 红茶 绿茶 奶茶 所以 有时
+say A | 你 喝 茶 还是 喝 咖啡 ？ | Would you like tea or coffee?
+say B | 喝 茶 吧 。 我 晚上 不 喝 咖啡 ， 因为 喝 了 睡 不 好 。 | Tea, please. I don't drink coffee in the evening, because it stops me sleeping well.
+say A | 红茶 还是 绿茶 ？ | Black tea or green tea?
+say B | 绿茶 。 你 呢 ？ | Green. What about you?
+say A | 我 没有 吃 晚饭 ， 所以 想 喝 奶茶 。 | I haven't had dinner, so I'd like a milk tea.
+say B | 你 经常 喝 奶茶 吗 ？ | Do you drink milk tea a lot?
+say A | 不 ， 有时 喝 。 | No, just sometimes.
+say B | 前面 还 有 五 个 人 ， 我们 等 一会儿 吧 。 | There are still five people in front of us. Let's wait a bit.
+build 你/S 想/A 喝/V 红茶+还是+绿茶/O ？ | Would you like black tea or green tea?
+build 我/S 有时/T 喝/V 奶茶/O 。 | I sometimes drink milk tea. | T S V O
+build 我们+前面/P 有/V 五+个+人/O 。 | There are five people in front of us.
+build 因为/X 生病/V ， 所以/X 他/S 没有/A 来/V 。 | He didn't come because he was ill.
+grammar Because and so: 因为…所以… | English uses "because" or "so"; Chinese often uses both: 因为下雨，所以我没有去, "it was raining, so I didn't go". | The reason can also come second, and then 因为 is enough.
+ex 因为 今天 很 冷 ， 所以 我 想 喝 红茶 。 | It's cold today, so I'd like a black tea.
+ex 我 没有 去 ， 因为 我 生病 了 。 | I didn't go, because I was ill.
+make 你 喝 咖啡 还是 喝 牛奶 ？ | Would you like coffee or milk? | 你 喝 咖啡 还是 牛奶 ？ | 你 想 喝 咖啡 还是 牛奶 ？ | 你 想 喝 咖啡 还是 喝 牛奶 ？ | 你 要 咖啡 还是 牛奶 ？ | 你 要 喝 咖啡 还是 牛奶 ？ | 你 要 喝 咖啡 还是 喝 牛奶 ？
+make 因为 下雨 ， 所以 她 坐 公交车 。 | She's taking the bus because it's raining. | 她 坐 公交车 ， 因为 下雨 。 | 因为 下雨 ， 她 坐 公交车 。 | 因为 下雨 了 ， 所以 她 坐 公交车 。 | 她 坐 公交车 ， 因为 下雨 了 。 | 因为 在 下雨 ， 所以 她 坐 公交车 。
+make 我 最 喜欢 喝 绿茶 。 | I like drinking green tea best. | 我 最 爱 喝 绿茶 。
+
+lesson cafe-2 | A little restaurant
+new 饭馆 虽然 但是 不错 次 鱼 肉 洗 手 洗手间
+say A | 这个 饭馆 虽然 很 小 ， 但是 菜 很 不错 。 | This restaurant may be small, but the food's very good.
+say B | 你 经常 来 吗 ？ | Do you come here often?
+say A | 一 个 月 来 两 次 。 你 想 吃 鱼 还是 吃 肉 ？ | Twice a month. Would you like fish or meat?
+say B | 吃 鱼 吧 。 我 想 洗 一下 手 ， 洗手间 在 哪儿 ？ | Let's have fish. I'd like to wash my hands. Where's the toilet?
+say A | 往 前 走 ， 在 左边 。 | Straight ahead, on the left.
+say A | 鱼 来 了 ， 快 吃 吧 ！ | The fish is here. Dig in!
+say B | 真 好吃 ！ 我们 下 次 再 来 吧 。 | It's delicious! Let's come again.
+build 这个+饭馆+的+菜/S 很/A 不错/V 。 | The food at this restaurant is very good.
+build 我/S 想/A 洗/V 手/O 。 | I want to wash my hands.
+build 我/S 一+个+月/T 来/V 两+次/O 。 | I come twice a month. | T S V O
+build 虽然/X 下雨/V ， 但是/X 我/S 还+想/A 去/V 。 | It's raining, but I still want to go.
+grammar Although: 虽然…但是… | 虽然 opens the first half and 但是 the second: 虽然很贵，但是很好吃, "it's expensive, but it's delicious". English says "although" or "but", never both; in Chinese, 但是 stays.
+ex 虽然 下雨 ， 但是 不 冷 。 | It's raining, but it isn't cold.
+ex 虽然 他 很 忙 ， 但是 他 每 天 都 做饭 。 | Although he's busy, he cooks every day.
+make 虽然 有点儿 贵 ， 但是 很 好吃 。 | It's a bit expensive, but it's delicious. (use 虽然)
+make 请问 ， 洗手间 在 哪儿 ？ | Excuse me, where's the toilet?
+make 他 身体 不 好 ， 有些 菜 不 能 吃 。 | He's in poor health, and there are some dishes he can't eat. | 他 身体 不 好 ， 有些 菜 他 不 能 吃 。 | 他 身体 不 好 ， 有的 菜 不 能 吃 。 | 他 身体 不 好 ， 有的 菜 他 不 能 吃 。
+
+unit buying | Out shopping | 去商场 | Daily life: shopping (购物)
+note Add 的 to a colour and you can leave the noun out: 黑色的 is "the black one".
+note 条 counts long, thin things: 一条裤子, a pair of trousers; 一条路, a road; and also 一条鱼, a fish.
+note Large numbers are counted in ten thousands: 一万 is 10,000, and 十万, "ten ten-thousands", is 100,000.
+
+lesson buying-1 | New trousers
+new 商场 裤子 条 颜色 长 黑色 白色 绿色 这么 红色
+say A | 这个 商场 真 大 ！ 你 想 买 什么 ？ | This shopping centre is huge! What do you want to buy?
+say B | 我 想 买 裤子 。 这 条 怎么样 ？ | Some trousers. What do you think of these?
+say A | 颜色 很 好看 ， 但是 有点儿 长 。 | It's a nice colour, but they're a bit long.
+say C | 您 喜欢 什么 颜色 ？ 我们 有 黑色 的 、 白色 的 和 绿色 的 。 | What colour do you like? We have black, white and green.
+say B | 我 喜欢 黑色 的 。 多少 钱 ？ | I like the black ones. How much are they?
+say C | 八 百 块 。 | Eight hundred yuan.
+say B | 这么 贵 ！ | That much!
+say A | 那 条 红色 的 很 便宜 ， 一 百 块 。 | Those red ones are cheap, a hundred yuan.
+say B | 我 现在 喜欢 红色 了 ！ | Now I like red!
+build 这+条+裤子/S 太/A 长/V 了/X 。 | These trousers are too long.
+build 你/S 喜欢/V 什么+颜色/O ？ | What colour do you like?
+build 我/S 想/A 买/V 黑色+的+裤子/O 。 | I'd like to buy black trousers.
+build 商场+的+衣服/S 真/A 贵/V ！ | Clothes at the shopping centre are so expensive!
+grammar Describing a noun with a whole phrase | Whatever describes a noun goes before it, joined by 的, however long it is: 我昨天买的裤子, "the trousers I bought yesterday". English puts "that I bought" after the noun; Chinese never does.
+ex 这 是 我 昨天 买 的 裤子 。 | These are the trousers I bought yesterday.
+ex 穿 白色 衣服 的 人 是 谁 ？ | Who's the person dressed in white?
+make 我 妈妈 做 的 菜 很 好吃 。 | The food my mum makes is delicious. | 妈妈 做 的 菜 很 好吃 。 | 我 妈妈 做 的 饭 很 好吃 。 | 妈妈 做 的 饭 很 好吃 。
+make 那 条 黑色 的 裤子 太 长 了 。 | Those black trousers are too long. | 那 条 黑色 裤子 太 长 了 。
+make 一 千 块 ？ 没有 那么 贵 ！ | A thousand yuan? It's not that expensive! | 一 千 块 ？ 没有 这么 贵 ！ | 一 千 元 ？ 没有 那么 贵 ！
+
+lesson buying-2 | Shopping online
+new 上网 网上 手表 但 万 为什么 包 自己 里面
+say A | 你 在 上网 吗 ？ | Are you online?
+say B | 对 ， 我 想 在 网上 买 手表 。 这个 怎么样 ？ | Yes, I want to buy a watch online. What do you think of this one?
+say A | 很 漂亮 ， 但 太 贵 了 ， 要 两 万 块 ！ | It's lovely, but far too expensive. It's twenty thousand yuan!
+say B | 为什么 这么 贵 ？ 我 不 要 了 。 我 再 看 一下 包 。 | Why is it so expensive? Forget it, then. I'll look at bags instead.
+say A | 给 你 妈妈 买 吗 ？ | Is it for your mum?
+say B | 不 ， 我 给 自己 买 。 | No, it's for myself.
+say A | 对 ， 你 的 包 太 小 了 ， 里面 都 是 东西 。 | Good idea. Yours is too small, and it's full of stuff.
+build 我/S 在+网上/P 买/V 东西/O 。 | I buy things online.
+build 这个+手表/S 要/V 两+万+块/O 。 | This watch costs twenty thousand yuan.
+build 你/S 为什么/X 不/A 高兴/V ？ | Why are you unhappy? | X S A V
+build 包+里面/P 有/V 我+的+手机/O 。 | My phone is in the bag.
+grammar For someone, to someone: 给 | 给 with a person before a verb says who it is for: 我给妈妈买包, "I'm buying a bag for my mum". With 打电话 it is "to": 给他打电话, "to call him".
+ex 我 给 妈妈 买 了 一 个 包 。 | I bought my mum a bag.
+ex 他 每 天 给 我 打电话 。 | He calls me every day.
+make 我 想 给 爸爸 买 手表 。 | I want to buy my dad a watch. | 我 想 给 我 爸爸 买 手表 。 | 我 想 给 爸爸 买 一 个 手表 。 | 我 想 给 爸爸 买 一 块 手表 。 | 我 想 给 我 爸爸 买 一 个 手表 。 | 我 想 给 我 爸爸 买 一 块 手表 。 | 我 要 给 爸爸 买 手表 。
+make 你 为什么 不 喝 咖啡 ？ | Why don't you drink coffee? | 为什么 你 不 喝 咖啡 ？
+
+unit class | In class | 在教室 | Education: study and campus life (学习情况, 校园生活)
+note 字 and 词 are different things: a 字 is a single character, and a 词 is a word, which often has two characters. 学生 is one 词 made of two 字.
+note 得 links a verb to how well it is done: 考得很好, "did well in the exam"; 说得很快, "speaks fast".
+note 高考, the national university entrance exam, is held each year, usually in June, and is a major event for families with a child in the last year of 高中.
+
+lesson class-1 | What does this word mean?
+new 帮 懂 词 意思 告诉 本子 忘 拿 笔 书包 教室
+say A | 你 能 帮 我 一下 吗 ？ 我 不 懂 这个 词 的 意思 。 | Can you help me a moment? I don't understand what this word means.
+say B | 好 ， 我 告诉 你 。 你 写 在 本子 上 吧 。 | Sure, I'll tell you. Write it down in your notebook.
+say A | 我 忘 了 拿 笔 。 | I forgot to bring a pen.
+say B | 我 有 ， 给 你 。 你 的 本子 呢 ？ | I've got one, here you are. And your notebook?
+say A | 本子 在 书包 里 ， 书包 在 教室 里 。 | It's in my schoolbag, and my schoolbag is in the classroom.
+say B | 你 去 拿 吧 ， 我 等 你 。 | Go and get it, I'll wait for you.
+say A | 我们 的 教室 在 几 楼 ？ | Which floor is our classroom on?
+say B | 这个 你 也 忘 了 ？ 在 三 楼 ！ | You've forgotten that too? The third floor!
+build 你/S 能/A 帮/V 我/O 吗/X ？ | Can you help me?
+build 这个+词/S 是/V 什么+意思/O ？ | What does this word mean?
+build 我/S 忘+了/V 拿/V 本子/O 。 | I forgot to bring my notebook.
+build 你+的+书包/S 在/V 教室+里/P 。 | Your schoolbag is in the classroom.
+grammar Finished: 了 after the verb | 了 right after a verb says the action is done: 我买了两本书, "I bought two books". This is the 了 to use when you say how many or how much. | It is not a past tense, and the negative is 没有 without 了: 我没有买.
+ex 我 拿 了 两 本 书 。 | I took two books.
+ex 他 没有 告诉 我 。 | He didn't tell me.
+make 她 买 了 三 条 裤子 。 | She bought three pairs of trousers.
+make 这个 词 是 什么 意思 ？ | What does this word mean? | 这个 词 的 意思 是 什么 ？ | 这个 词 什么 意思 ？
+make 我 介绍 一下 ， 这 是 我 妻子 。 | Let me introduce you: this is my wife. | 我 介绍 一下 ， 这 是 我 的 妻子 。 | 我 来 介绍 一下 ， 这 是 我 妻子 。 | 我 来 介绍 一下 ， 这 是 我 的 妻子 。
+
+lesson class-2 | The exam
+new 快要 考试 准备 得 完 错 题 考 名 希望
+say A | 快要 考试 了 ， 你 准备 得 怎么样 ？ | The exam's coming up. How's your revision going?
+say B | 我 还 没有 看 完 书 。 你 呢 ？ | I still haven't finished the book. And you?
+say A | 还 可以 。 上 次 我 做 错 了 五 个 题 。 | Not bad. Last time I got five questions wrong.
+say B | 但是 你 考 了 第 二 名 ！ | But you came second!
+say A | 我 希望 这 次 能 考 第 一 名 。 | I hope I can come first this time.
+say B | 我 希望 这 次 能 写 完 ！ | I hope I can finish the paper this time!
+say A | 我们 一起 准备 吧 。 | Let's revise together.
+build 我们/S 快要/A 考试/V 了/X 。 | We have an exam soon.
+build 他/S 考+得/V 很/A 好/V 。 | He did well in the exam.
+build 我/S 做+错/V 了/X 两+个+题/O 。 | I got two questions wrong.
+build 你/S 写+完/V 了/X 吗/X ？ | Have you finished writing?
+grammar How it turned out: 完 and 错 | A second word after the verb can say how the action turned out: 看完, "finish reading"; 写错, "write wrongly". | The two stay together, 了 comes after them, and the negative is 没有: 我没有写完.
+ex 我 看 完 这 本 书 了 。 | I've finished this book.
+ex 你 写 错 了 一 个 字 。 | You wrote one character wrong.
+make 我 还 没有 吃 完 。 | I haven't finished eating yet. | 我 没有 吃 完 。 | 我 还 没有 吃 完 饭 。
+make 我 希望 明天 不 下雨 。 | I hope it doesn't rain tomorrow. | 我 希望 明天 不要 下雨 。 | 我 希望 明天 不 会 下雨 。
+make 第 三 课 的 词 你 都 懂 吗 ？ | Do you understand all the words in lesson three? | 你 都 懂 第 三 课 的 词 吗 ？
+
+unit sport | Sport and dance | 运动 | Daily life: leisure (休闲)
+note Chinese picks the verb by how a ball is played: 打 with the hands, 踢 with the feet. So it is 打篮球 but 踢足球.
+note In parks and squares across China, groups meet to dance together, often in the evening. It is called 广场舞, "square dancing", and is especially popular with older women.
+
+lesson sport-1 | Do you play?
+new 运动 跑步 跑 累 开始 打 篮球 踢 足球 球
+say A | 你 喜欢 什么 运动 ？ | What sport do you like?
+say B | 跑步 。 我 每 天 早上 跑 半 个 小时 。 | Running. I run for half an hour every morning.
+say A | 你 不 累 吗 ？ | Don't you get tired?
+say B | 开始 的 时候 很 累 ， 现在 不 累 了 。 你 呢 ？ | It was tiring at the beginning, but not any more. And you?
+say A | 我 喜欢 打 篮球 ， 有时 也 踢 足球 。 | I like playing basketball, and sometimes I play football too.
+say B | 踢 球 的 人 都 跑 得 很 快 ！ 明天 跟 我 一起 跑步 吧 。 | People who play football are all fast runners! Come running with me tomorrow.
+say A | 好 ， 几 点 ？ | OK, what time?
+say B | 五 点 半 。 | Half past five.
+say A | 太 早 了 ！ 我 还是 踢 球 吧 。 | That's too early! I think I'll stick to football.
+build 我/S 不/A 喜欢/V 运动/O 。 | I don't like sport.
+build 我/S 跟+同学+一起/A 踢/V 足球/O 。 | I play football with my classmates.
+build 他/S 打/V 篮球/O 打+得/V 很/A 好/V 。 | He plays basketball very well.
+build 你/S 什么+时候/T 开始/A 跑步/V ？ | When do you start running? | T S A V
+grammar How well: 得 | To say how someone does something, put 得 after the verb and then describe it: 他跑得很快, "he runs fast". | If the verb has an object, the object comes first: 他汉语说得很好, "he speaks Chinese very well".
+ex 他 汉语 说 得 很 好 。 | He speaks Chinese very well.
+ex 我 昨天 睡 得 不 好 。 | I didn't sleep well yesterday.
+make 你 跑 得 太 快 了 ！ | You run too fast!
+make 我 很 累 ， 想 休息 一会儿 。 | I'm tired and want to rest for a while. | 我 很 累 ， 我 想 休息 一会儿 。 | 我 很 累 ， 想 休息 一下 。 | 我 累 了 ， 想 休息 一会儿 。 | 我 累 了 ， 我 想 休息 一会儿 。 | 我 累 了 ， 想 休息 一下 。 | 我 很 累 ， 我 想 休息 一下 。
+make 这些 小孩儿 都 喜欢 运动 。 | These children all like sport. | 这些 孩子 都 喜欢 运动 。
+
+lesson sport-2 | Dancing lesson
+new 跳舞 没意思 游泳 别 有意思 动 这样 地 那样 游
+say A | 你 会 跳舞 吗 ？ | Can you dance?
+say B | 不 会 。 我 觉得 跳舞 没意思 ， 我 喜欢 游泳 。 | No. I think dancing is boring. I like swimming.
+say A | 别 这么 说 ！ 跳舞 很 有意思 ， 我 教 你 。 | Don't say that! Dancing is fun. I'll teach you.
+say B | 好 吧 。 手 怎么 动 ？ | All right, then. How do I move my hands?
+say A | 你 看 ， 这样 ， 慢 慢 地 动 。 | Look, like this. Move them slowly.
+say B | 是 这样 吗 ？ | Like this?
+say A | 不 是 那样 ！ 你 这 是 在 游泳 ！ | Not like that! You're swimming!
+say B | 我 游 得 很 好 吧 ？ | I'm a good swimmer, aren't I?
+build 跳舞/S 很/A 有意思/V 。 | Dancing is fun.
+build 你/S 别/A 动/V ！ | Don't move!
+build 他/S 游+得/V 很/A 快/V 。 | He swims fast.
+build 你/S 要/A 慢+慢+地/A 说/V 。 | You need to speak slowly.
+grammar Don't! 别 | 别 before a verb tells someone not to do it, like 不要: 别说话, "don't talk". | With 了 at the end, it tells them to stop something they are doing: 别玩了, "stop playing".
+ex 别 说话 ！ | Don't talk!
+ex 别 看 手机 了 ！ | Stop looking at your phone!
+make 别 在 这儿 踢 足球 ！ | Don't play football here! | 不要 在 这儿 踢 足球 ！ | 别 在 这儿 踢 球 ！ | 不要 在 这儿 踢 球 ！
+make 我 觉得 这个 电影 没意思 。 | I think this film is boring. | 我 觉得 这个 电影 很 没意思 。
+make 跟 他 打 篮球 很 有意思 。 | Playing basketball with him is fun. | 跟 他 一起 打 篮球 很 有意思 。 | 跟 他 打 篮球 很 好玩儿 。
+
+unit help | Lending a hand | 帮忙 | Daily life: health, interaction (医疗健康, 交往)
+note 舒服 means "comfortable", and 不舒服 is the everyday way to say you feel unwell: 我有点儿不舒服, "I'm not feeling very well".
+note Medicine is something you "eat" in Chinese: 吃药 is to take medicine.
+note 帮 takes the person you help: 帮我. 帮忙 never does. You can say 你能帮忙吗？ or 你能帮我吗？, but not 帮忙我.
+
+lesson help-1 | Not feeling well
+new 床 起来 舒服 头 疼 药 出去 药店 回来 让
+say A | 已经 十 点 了 ， 你 怎么 还 在 床 上 ？ 快 起来 ！ | It's already ten, why are you still in bed? Get up!
+say B | 我 不 舒服 ， 头 很 疼 。 | I don't feel well. I've got a bad headache.
+say A | 你 吃 药 了 吗 ？ | Have you taken any medicine?
+say B | 没有 ， 家 里 没有 药 了 。 | No, there's none left in the house.
+say A | 我 出去 买 。 药店 很 近 ， 我 一会儿 就 回来 。 | I'll go out and get some. The pharmacy's close by, I'll be back in a moment.
+say A | 药 来 了 ！ 药店 的 人 让 你 多 喝 水 ， 多 休息 。 | Here's your medicine! The pharmacist says to drink plenty of water and get lots of rest.
+say B | 谢谢 你 ！ 吃 了 药 我 就 睡觉 。 | Thank you! I'll go to sleep once I've taken it.
+build 我/S 头/S 很/A 疼/V 。 | I have a bad headache.
+build 医生/S 让/V 我/O 休息/V 。 | The doctor told me to rest.
+build 我/S 去+药店/P 买/V 药/O 。 | I'm going to the pharmacy to buy medicine.
+build 他/S 一会儿/T 就/A 回来/V 。 | He'll be back in a moment. | T S A V
+grammar Asking, letting, telling: 让 | 让, a person, then a verb: 医生让我休息, "the doctor told me to rest". It covers "tell", "let" and "make", and the situation shows which. | 不让 is "not allow": 妈妈不让我去.
+ex 老师 让 我们 写 汉字 。 | The teacher has us write characters.
+ex 妈妈 不 让 我 喝 咖啡 。 | Mum doesn't let me drink coffee.
+make 医生 让 我 多 运动 。 | The doctor told me to exercise more.
+make 我 的 手 有点儿 疼 。 | My hand hurts a bit. | 我 手 有点儿 疼 。
+make 我 每 天 跑步 ， 身体 很 好 。 | I go running every day, and I'm in good health. | 我 每 天 都 跑步 ， 身体 很 好 。 | 我 每 天 跑步 ， 我 身体 很 好 。 | 我 每 天 跑步 ， 我 的 身体 很 好 。
+
+lesson help-2 | A new home
+new 过来 帮忙 间 外面 下面 出来 打开 后面
+say A | 喂 ， 我 今天 去 新 家 住 ， 东西 太 多 了 ， 你 能 过来 帮忙 吗 ？ | Hi, I'm moving into my new home today and I've got far too much stuff. Can you come over and help?
+say B | 可以 ， 我 现在 就 过来 。 | Sure, I'll come over right now.
+say B | 我 来 了 ！ 这 间 是 你 的 房间 吗 ？ 真 大 ！ | I'm here! Is this one your room? It's so big!
+say A | 对 。 椅子 还 在 外面 ， 你 能 帮 我 拿 进来 吗 ？ | Yes. The chairs are still outside. Can you help me bring them in?
+say B | 好 。 你 的 猫 呢 ？ | OK. Where's your cat?
+say A | 在 桌子 下面 。 它 不 喜欢 这儿 ， 不 想 出来 。 | Under the table. It doesn't like it here and doesn't want to come out.
+say B | 你 打开 牛奶 ， 它 就 出来 了 。 | Open some milk and it'll come out.
+say A | 你 看 ， 它 在 你 后面 呢 ！ | Look, it's right behind you!
+build 你/S 能/A 过来/V 帮忙/V 吗/X ？ | Can you come over and help?
+build 猫/S 在/V 椅子+后面/P 。 | The cat is behind the chair.
+build 我/S 住/V 在+这+间+房间/P 。 | I live in this room.
+build 请/A 打开/V 门/O 。 | Please open the door.
+grammar Where it ends up: verb + 在 | After verbs such as 住, 坐, 写 and 睡, 在 and a place can follow, to say where it ends up: 写在本子上, "write it in the notebook".
+ex 请 写 在 本子 上 。 | Please write it in the notebook.
+ex 我 的 猫 睡 在 床 下面 。 | My cat sleeps under the bed.
+make 你 能 帮 我 打开 门 吗 ？ | Can you help me open the door? | 你 可以 帮 我 打开 门 吗 ？ | 你 能 帮 我 开 门 吗 ？ | 你 可以 帮 我 开 门 吗 ？
+make 我 的 书包 在 椅子 下面 。 | My schoolbag is under the chair. | 我 的 书包 在 椅子 下 。
+make 药店 后面 有 一 个 奶茶 店 。 | There's a milk tea shop behind the pharmacy. | 药店 后面 有 一 家 奶茶 店 。
+
+unit trips | Trips | 旅游 | Daily life: travel (旅游)
+note 酒店 looks like "alcohol shop", but it is a hotel. Many hotels in China have 酒店 or 饭店 in their names.
+note Chinese verbs of movement end in 来 when the movement is towards the speaker and 去 when it is away: 上来, "come up here"; 上去, "go up there".
+note 过 guo, said lightly after a verb, means you have done something at some time: 我去过中国, "I've been to China". It is written like 过 guò, "to cross", but works differently.
+
+lesson trips-1 | Going abroad
+new 出国 旅游 外国 过=guo 飞 机票 酒店 机场 出 记得 出门
+say A | 我 下 个 月 要 出国 旅游 ！ | I'm going on a trip abroad next month!
+say B | 真 好 ！ 你 去 哪儿 ？ | How lovely! Where are you going?
+say A | 去 {英国=Yīngguó} 。 你 去 过=guo 外国 吗 ？ | To Britain. Have you ever been to a foreign country?
+say B | 没有 。 要 飞 几 个 小时 ？ 机票 贵 吗 ？ | No, I haven't. How many hours is the flight? Are the tickets expensive?
+say A | 要 飞 十 个 小时 ， 机票 有点儿 贵 。 | It's ten hours, and the tickets are a bit expensive.
+say B | 酒店 离 机场 远 吗 ？ | Is the hotel far from the airport?
+say A | 不 远 ， 出 了 机场 ， 坐 地铁 半 个 小时 就 到 。 | No, once you're out of the airport it's just half an hour by subway.
+say B | 那 天 记得 早 一点儿 出门 ！ | Remember to leave home early that day!
+build 我/S 明年/T 想/A 出国+旅游/V 。 | I want to travel abroad next year. | T S A V | S A T V
+build 我/S 去+过=guo/V 中国/O 。 | I've been to China.
+build 我/S 忘+了/V 买/V 机票/O 。 | I forgot to buy the plane tickets.
+build 我们/S 明天+八+点/T 出门/V 。 | We're leaving home at eight tomorrow. | T S V
+grammar Have you ever? 过 | 过, said lightly after a verb, means you have done it at least once: 我吃过, "I've had it before". | For "never", use 没有 and keep 过: 我没有去过. Compare 了, which says one particular thing got done.
+ex 你 吃 过=guo 中国 菜 吗 ？ | Have you ever eaten Chinese food?
+ex 我 没有 坐 过=guo 飞机 。 | I've never been on a plane.
+make 我 没有 去 过=guo 中国 。 | I've never been to China.
+make 你 看 过=guo 这个 电影 吗 ？ | Have you seen this film before? | 这个 电影 你 看 过=guo 吗 ？
+make 孩子 们 都 想 去 游泳 。 | The children all want to go swimming.
+
+lesson trips-2 | The view from the top
+new 门票 票 面 晴 上去 上面 上来 鸟 阴 可能 下来
+say A | 你 买 门票 了 吗 ？ | Have you bought the tickets?
+say B | 买 了 。 你 看 ， 票 的 这 面 写 着 时间 ， 十 点 半 。 | Yes. Look, the time's written on this side of the ticket: half past ten.
+say A | 今天 是 晴 天 ， 太 好 了 ！ 我们 上去 吧 。 | It's a sunny day, great! Let's go up.
+say B | 这个 楼 太 高 了 ， 你 自己 上去 吧 。 | This building's too tall. You go up by yourself.
+say A | 喂 ， 你 上来 吧 ！ 上面 真 漂亮 ， 还 有 很 多 鸟 ！ | Hi, come on up! It's beautiful up here, and there are lots of birds!
+say B | 天 阴 了 ， 可能 要 下雨 ， 你 快 下来 吧 ！ | It's clouded over and it might rain. Come down quickly!
+say A | 好 ， 我 现在 就 下去 。 | OK, I'm coming down now.
+build 今天/S 是/V 晴+天/O 。 | It's sunny today.
+build 明天/T 可能/A 下雨/V 。 | It might rain tomorrow. | A T V
+build 桌子+上面/P 有/V 一+只+鸟/O 。 | There's a bird on the table.
+build 你/S 快/A 下来/V 吧/X ！ | Come down quickly!
+grammar About to happen: 要…了 | 要 or 快要 before the verb and 了 at the end mean something is about to happen: 要下雨了, "it's going to rain"; 快要到了, "nearly there".
+ex 天 阴 了 ， 要 下雨 了 。 | It's clouded over, it's going to rain.
+ex 火车 快要 到 了 。 | The train is about to arrive.
+make 电影 快要 开始 了 。 | The film is about to start. | 电影 要 开始 了 。 | 电影 快 开始 了 。
+make 他 可能 在 睡觉 。 | He might be sleeping. | 他 可能 正在 睡觉 。
+make 那 位 外国 老师 让 我们 进去 。 | That foreign teacher told us to go in. | 那个 外国 老师 让 我们 进去 。
+
+unit festive | Celebrations | 生日和新年 | Culture: festivals and customs (节日习俗)
+note Noodles are a traditional birthday food in China: their length stands for a long life, and they are called 长寿面, "long-life noodles".
+note Chinese New Year follows the traditional calendar, so its date changes from year to year. It falls between late January and about 20 February.
+note 过 with a special day means to celebrate or spend it: 过生日, 过年. The usual New Year greetings are 新年快乐 and 过年好.
+
+lesson festive-1 | Happy birthday!
+new 正 事情 生日 送 花 啊 过 快乐
+say A | 喂 ， 你 现在 忙 吗 ？ | Hi, are you busy right now?
+say B | 不 忙 ， 我 正 想 给 你 打电话 呢 。 有 什么 事情 吗 ？ | No, I was just about to call you. What is it?
+say A | 明天 是 {小明=Xiǎomíng} 的 生日 ， 我们 送 他 什么 ？ | It's Xiaoming's birthday tomorrow. What shall we give him?
+say B | 送 花 吧 ， 他 很 喜欢 花 。 | Let's give him flowers. He loves them.
+say A | 好 啊 ！ 他 在 哪儿 过 生日 ？ | Good idea! Where's he having his birthday?
+say B | 在 他 家 ， 晚上 七 点 。 | At his place, at seven in the evening.
+say A | {小明=Xiǎomíng} ， 生日 快乐 ！ 这 是 我们 送 你 的 花 。 | Happy birthday, Xiaoming! These flowers are from us.
+say C | 真 漂亮 啊 ！ 谢谢 你们 ！ | They're beautiful! Thank you!
+build 明天/S 是/V 我+妈妈+的+生日/O 。 | Tomorrow is my mum's birthday.
+build 我/S 想/A 送/V 她/O 花/O 。 | I'd like to give her flowers.
+build 你/S 在+哪儿/P 过/V 生日/O ？ | Where are you celebrating your birthday?
+build 我/S 正/A 想/A 问/V 你/O 。 | I was just about to ask you.
+grammar Right now: 正在…呢 | 在, 正 and 正在 before a verb all say it is going on now, and 呢 at the end adds "right now": 我正在做饭呢, "I'm just cooking". 在 or 正在 is enough by itself; 正 usually needs 呢 with it.
+ex 我 正在 做饭 呢 。 | I'm just cooking.
+ex 他们 在 跳舞 呢 。 | They're dancing right now.
+make 我 想 送 妈妈 花 。 | I'd like to give my mum flowers. | 我 想 送 我 妈妈 花 。 | 我 想 给 妈妈 送 花 。 | 我 想 给 我 妈妈 送 花 。 | 我 想 送 花 给 妈妈 。 | 我 想 送 花 给 我 妈妈 。
+make 你 想 怎么 过 生日 ？ | How do you want to spend your birthday? | 你 生日 想 怎么 过 ？ | 你 想 怎么 过 你 的 生日 ？ | 你 的 生日 想 怎么 过 ？
+make 飞机 要 飞 十 二 个 小时 。 | The flight takes twelve hours. (say: the plane needs to fly) | 飞机 要 飞 十 二 小时 。
+
+lesson festive-2 | Home for New Year
+new 过年 回去 周 路上 过去 小时候 时 开学
+say A | 快要 过年 了 ， 你 回去 吗 ？ | It's nearly New Year. Are you going back home?
+say B | 回去 ， 我 下 周 六 走 。 | Yes, I leave next Saturday.
+say A | 路上 要 几 个 小时 ？ | How many hours does the journey take?
+say B | 过去 坐 火车 要 十 个 小时 ， 现在 四 个 小时 就 到 了 。 | In the past it took ten hours by train. Now it's just four.
+say A | 你 小时候 怎么 过年 ？ | How did you celebrate New Year when you were little?
+say B | 那 时 我们 都 去 爷爷 家 ， 大家 一起 做 饺子 ， 奶奶 还 给 我 买 新 衣服 。 | Back then we all went to Grandpa's and made dumplings together, and Grandma bought me new clothes too.
+say A | 真 好 ！ 你 什么 时候 回来 ？ | How lovely! When are you coming back?
+say B | 开学 前 回来 。 新 年 快乐 ！ | Before term starts. Happy New Year!
+build 你/S 什么+时候/T 回去+过年/V ？ | When are you going back for New Year? | T S V
+build 我/S 小时候/T 住/V 在+奶奶+家/P 。 | When I was little I lived at my grandma's. | T S V P
+build 他/S 已经/A 在/V 路上/P 了/X 。 | He's already on his way.
+build 我们/S 下+周/T 开学/V 。 | Our term starts next week. | T S V
+grammar When: …的时候 | "When" goes at the end of its part: 我吃饭的时候, "when I eat". That part comes first in the sentence, before the main news.
+ex 我 吃 饭 的 时候 不 看 手机 。 | I don't look at my phone when I'm eating.
+ex 天气 好 的 时候 ， 我们 出去 玩 。 | When the weather is nice, we go out.
+make 我 小时候 不 喜欢 吃 鱼 。 | I didn't like eating fish when I was little. | 小时候 我 不 喜欢 吃 鱼 。 | 我 小时候 不 爱 吃 鱼 。 | 小时候 我 不 爱 吃 鱼 。
+make 你们 几 月 开学 ？ | Which month does your term start? | 你 几 月 开学 ？ | 你们 哪个 月 开学 ？ | 你 哪个 月 开学 ？
+make 机票 太 贵 了 ， 我 过 几 天 再 买 。 | Plane tickets are too expensive. I'll buy one in a few days. | 机票 太 贵 了 ， 过 几 天 我 再 买 。 | 机票 太 贵 了 ， 过 几 天 再 买 。

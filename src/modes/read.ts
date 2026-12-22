@@ -26,8 +26,12 @@ export class ReadMode implements Mode {
   private readonly root = $('reader');
   private readonly page = $('rPage');
   private readonly pop = $('rPop');
+  /** How far the page was scrolled when the card opened. */
+  private popAt = 0;
   private readonly playBtn = $('rPlay') as HTMLButtonElement;
   private readonly slider = $('pyOpacity') as HTMLInputElement;
+  /** The page's own title, put back on leaving a story. */
+  private readonly pageTitle = document.title;
   private story: Story | null = null;
   private lines: StoryLine[] = [];
   /** Bumped to stop a story being played. */
@@ -45,7 +49,8 @@ export class ReadMode implements Mode {
     this.page.addEventListener('pointercancel', () => this.pressCancel());
     this.page.addEventListener('contextmenu', e => e.preventDefault());
     this.page.addEventListener('click', e => this.tap(e));
-    this.root.addEventListener('scroll', () => this.hidePop(), { passive: true });
+    // scrolling away puts the card away; the page settling (a font arriving, going back to the top) does not
+    this.root.addEventListener('scroll', () => { if (Math.abs(this.root.scrollTop - this.popAt) > 8) this.hidePop(); }, { passive: true });
     // a tap beside the page puts the card away too
     this.root.addEventListener('click', e => { if (!this.page.contains(e.target as Node)) this.hidePop(); });
   }
@@ -59,7 +64,7 @@ export class ReadMode implements Mode {
     this.lines = s.paras.flat();
     this.status = { story: s.id, pop: null, playing: null };
     this.ctx.hud.modeLabel({ en: s.title, zh: '读', py: 'dú' });
-    document.title = `Squish: ${s.title}`;
+    document.title = `${s.title} · Squish`;
     this.slider.value = String(this.ctx.progress.data.settings.pinyin);
     this.setPinyin(this.ctx.progress.data.settings.pinyin);
     this.render(s);
@@ -74,6 +79,7 @@ export class ReadMode implements Mode {
     this.hidePop();
     this.pressCancel();
     this.root.hidden = true;
+    document.title = this.pageTitle;
     this.story = null;
     this.status = { story: null, pop: null, playing: null };
     this.ctx.hud.modeLabel(null);
@@ -190,13 +196,14 @@ export class ReadMode implements Mode {
     this.saySentence(i, false);
   }
 
-  /** The glass card above a word or sentence (below it, when there is no room above). */
+  /** The card above a word or sentence (below it, when there is no room above). */
   private openPop(target: HTMLElement, body: Node[], kind: 'word' | 'sentence'): void {
     this.hidePop();
     target.classList.add('shown');
     this.pop.className = `rpop rpop-${kind}`;
     this.pop.replaceChildren(...body);
     this.pop.hidden = false;
+    this.popAt = this.root.scrollTop;
     // a sentence can wrap over lines: sit above the line it starts on
     const rects = [...target.getClientRects()];
     const r = rects[0] ?? target.getBoundingClientRect();

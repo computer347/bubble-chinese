@@ -82,11 +82,16 @@ A course alongside the general model, in the spirit of HelloChinese: units follo
 - [x] A culture note per unit
 - [x] HSK 1 path complete in draft: 15 units, 30 lessons, all 300 words, each unit with a culture note
 - [x] The path screen: units and lessons, locked, open and done, in both styles; units still to be written are listed
-- [x] The lesson player: the unit's culture note (first lesson) → meet each word (sound, meaning, where it comes up) → pop (a bubble per word, each a review) → in context (the dialogue, tap a word, ▶ a line; two questions) → build (put four sentences in order) → checkpoint (one bubble, a layer for each of six words) → done. Grammar particles are met and used, not drilled
+- [x] The lesson player: the unit's culture note (first lesson) → meet each word (sound, meaning, where it comes up) → pop (a bubble per word, each a review) → grammar (one point, with examples) → in context (the dialogue without its English, tap a word, ▶ a line; two questions, the first by ear; then the dialogue with its English) → build (put four sentences in order; pinyin only on the new words) → say it (two or three sentences in Chinese from their English, typed) → checkpoint (one bubble, a layer for each of six words) → done. Grammar particles are met and used, not drilled
 - [x] A "write" side lesson on each finished lesson (and from the lesson-complete card): stroke order for its new characters
 - [x] Today takes its new words in path order (the next lesson's first), then the rest of the level
 - [ ] Dialogue audio with the MiniMax generator
-- [ ] The HSK 2 path (200 more words)
+- [x] The HSK 2 path (`data/content/path-hsk2.txt`: 10 units, 20 lessons, all 198 words), a first draft for review; its dialogues still need recording
+- [x] A lesson in three parts that keeps your place, down to the bubbles already popped; testing out of a unit you know
+- [x] Other valid word orders accepted when building a path sentence
+- [x] Sounds and tones: a short introduction to pinyin before lesson 1, with questions by ear
+- [x] Words come back: dialogues, examples, sentences to say and stories reuse earlier words (a unit test holds the share that never return under 12% for the first 40 lessons)
+- [ ] Record the HSK 1 lines whose Chinese was corrected, the grammar examples, the sentences to say and the HSK 2 dialogues and stories (`npm run audio`); until then the device's voice reads them
 
 **Verify:** every lesson only uses taught words (build check); a lesson can be finished by keyboard; words finished in a lesson show up in Today's reviews; the path's order survives a reload.
 
@@ -118,8 +123,9 @@ The app as one continuous place: the 3D scene always behind, every screen a glas
 - [x] Word sets: a chip in Practice opens a full-screen sheet of the path's topics and the kinds of word, each opening onto its words; take whole groups or single words (at least four). Words and Listen practise the set; Today and the path keep the full course
 - [ ] R3b StoryWeaver importer: blocked for now. Reading or downloading a book needs a StoryWeaver login (the API answers 401, downloads 406), so the importer would read ePubs downloaded by hand from a free account. Their level-1 Chinese books also use many words beyond HSK 1–2 (老虎, 森林…), so few would pass the level check as it stands: it would need extra words glossed from CC-CEDICT and allowed at a small share
 - [x] R4 Glass (first pass): one glass material for the bubble style's panels (blur and saturation, a lit top edge, an inner glow, a soft shadow) with a solid fallback where backdrop blur is missing; slow colour fields drifting behind the tabs (soap-film tints; faint lamplight in ink) so the glass has light to bend; each tab's character large and faint behind it. Still open: refraction on large panels, a frame-rate check on a phone with glass on
+- [x] R5 Clear replaces the glass look (chosen from 15 designs): a white or near-black page, Noto Sans, colour only in the soap film (`src/render/film.ts`); the word inside the bubble (`src/ui/prompt.ts`); answers as plain words with an underline, a strike or a tick; what a wrong answer means, said under the question; a tapped button's bubble grows into the game's first one; the finished word grows out of the pop. The glass panels, colour fields and drifting bubbles of R1, R2 and R4 are gone from the default look; ink and lanterns keeps its own
 
-**Verify:** every existing flow reachable from the tabs; layout tests on all sizes; frame rate holds on a phone with glass on; stories pass the level check.
+**Verify:** every existing flow reachable from the tabs; layout tests on all sizes; frame rate holds on a phone; stories pass the level check.
 
 ## Phase 5: Many bodies
 
@@ -175,7 +181,8 @@ Scaffolding fades from shape and colour, to shape only, to neither. Progression:
 
 **Needs:** 2 (a stable progress format). Separate module.
 
-- [ ] Installable offline app, with the voice clips cached
+- [x] Installable offline app, with the voice clips cached
+- [x] Backup and restore, safe with several tabs open, and never writing over progress it can't read
 - [ ] Optional accounts and sync
 - [ ] Store builds via Capacitor
 
@@ -189,7 +196,7 @@ Separate modules that change how things look and fit, not how they play.
 - [x] Style choice on the home screen: soap bubbles, or ink and lanterns (paper wall with grain, brush calligraphy, paper-tag answers with a red seal, a ribbed silk lantern in paper shades with gold caps and a tassel, lanterns on the home screen)
 - [x] Home screen: title bar (☰, centred name, day streak), fortune of the day, a Today bubble with what is left today, a words strip with a word of the day, and a carousel of modes with progress; every setting in the ☰ menu, on home and in play
 - [x] Today: due reviews first across Words and Listen (the longest waiting), then new words up to a daily limit (menu: 5, 10, 15 or 20), then done
-- [x] Word of the day from the level above the app's (HSK 3 syllabus, CC-CEDICT meanings), same all day; one function to swap for a fetched source
+- [x] Word of the day from the level above the app's (HSK 3 syllabus, hand-written meanings in `data/content/glosses-word-of-day.tsv`), same all day; one function to swap for a fetched source
 - [ ] Word of the day from an outside source (fetched), with audio
 - [ ] More styles only if asked; each is a palette set, materials, fonts and CSS in `src/theme/`
 
@@ -204,7 +211,7 @@ Separate modules that change how things look and fit, not how they play.
 - [ ] Frame rate on real devices with `?fps`: 60 fps on a mid-range laptop, 45 fps or more on a mid-range Android phone
 - [ ] Listen through `data/audio-review.md` (words with multi-reading characters)
 - [ ] Review of the glosses by a second Chinese speaker
-- [ ] Review of the path dialogues by a Chinese speaker (natural, polite enough, right for the level)
+- [ ] Review of the path's grammar cards, sentences to say and dialogues by a Chinese speaker, HSK 2's first (they are the newest) (natural, polite enough, right for the level)
 - [ ] Check the path's topic outline against the official 2025 HSK syllabus (it comes from a secondary source)
 - [ ] Review of the stories by a Chinese speaker (`data/content/stories`: natural, right for the level, the jokes land)
 - [ ] Play Listen on a phone with sound: the voice starts promptly and is not drowned by the inflating sound

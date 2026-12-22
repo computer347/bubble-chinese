@@ -42,6 +42,8 @@ export class Stage {
   /** Visible width and height at z = 0, the camera distance, and the bubble's resting height. */
   visW = 1; visH = 1; camZ = 8; homeY = 0;
   palIdx = 0;
+  /** Where the bubble rests, as a share of the screen's height from its middle (the style's). */
+  homeShare = -0.09;
   /** The current style's palettes. */
   palettes: readonly Palette[] = PALETTES;
   perf: PerfHooks | null = null;
@@ -81,7 +83,7 @@ export class Stage {
     this.visH = aspect >= 1 ? (2 * R) / 0.4 : (2 * R) / (0.6 * aspect);
     this.visW = this.visH * aspect;
     this.camZ = this.visH / (2 * TAN);
-    this.homeY = -this.visH * 0.09;
+    this.homeY = this.visH * this.homeShare;
     this.camera.position.set(0, 0, this.camZ);
     this.camera.updateProjectionMatrix(); this.camera.updateMatrixWorld();
     const hp = 2 * (this.camZ - this.backdrop.mesh.position.z) * TAN;
@@ -100,8 +102,9 @@ export class Stage {
     this.env.build(p.bg);
   }
 
-  /** A palette other than the current one. */
+  /** A palette other than the current one, when there is another. */
   otherPalette(): number {
+    if (this.palettes.length < 2) return this.palIdx;
     let i: number;
     do { i = Math.floor(Math.random() * this.palettes.length); } while (i === this.palIdx);
     return i;

@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 import type { Word } from '../content/words';
-import { TOPICS, kindGroups, setLabel, type WordGroup } from '../content/wordsets';
+import { TOPICS, topicGroups, kindGroups, setLabel, type WordGroup } from '../content/wordsets';
 import type { Progress } from '../game/progress';
 import { $ } from './dom';
 
@@ -57,12 +57,12 @@ export class WordSetSheet {
 
   open(): void {
     this.draft = new Set(this.d.progress.data.settings.practice ?? []);
-    const kinds = kindGroups(this.d.pool());
-    this.groups = [...TOPICS, ...kinds];
+    const kinds = kindGroups(this.d.pool()), topics = topicGroups(this.d.pool());
+    this.groups = [...topics, ...kinds];
     this.body.replaceChildren(
       el('h3', 'sheet-h', 'Topics'),
       el('p', 'sheet-sub', 'The path’s topics. Tap the circle to take a whole topic, or open it to pick single words.'),
-      ...TOPICS.map(g => this.groupEl(g)),
+      ...topics.map(g => this.groupEl(g)),
       el('h3', 'sheet-h', 'Kinds of word'),
       el('p', 'sheet-sub', `From the words up to HSK ${this.d.progress.data.settings.maxLevel}.`),
       ...kinds.map(g => this.groupEl(g))

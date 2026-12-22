@@ -76,7 +76,8 @@ export class WriteMode implements Mode {
   /** The characters for a round: those due first, then new ones, never the same twice. */
   private pickRound(onlyDue: boolean): WriteItem[] {
     const { progress } = this.ctx;
-    const items = writableChars(this.ctx.practicePool(), progress.cards('words'));
+    // what is due counts every word met, as Today does; free practice keeps to the chosen set
+    const items = writableChars(onlyDue ? this.ctx.pool() : this.ctx.practicePool(), progress.cards('words'));
     const cards = progress.cards('write'), now = new Date();
     if (onlyDue) return items.filter(x => cards[x.id] && cards[x.id].due <= now).sort((a, b) => cards[a.id].due.getTime() - cards[b.id].due.getTime()).slice(0, ROUND);
     const round: WriteItem[] = [];

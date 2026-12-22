@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { existsSync } from 'node:fs';
 import { WORDS } from '../../src/content/words';
 import manifest from '../../src/content/generated/audio.json';
@@ -125,5 +125,52 @@ describe('Voice memory', () => {
     } finally {
       g.Audio = saved;
     }
+  });
+});
+
+describe('Voice, interrupted', () => {
+  const w = word('学生'), other = word('老师');
+  const spoken: string[] = [];
+  const speech = { speak: (t: string) => spoken.push(t), cancel: () => {} } as unknown as Speech;
+  const flush = () => new Promise(r => setTimeout(r, 5));
+
+  it('stays quiet when a word is cut off by the next one', async () => {
+    // a browser rejects play() with AbortError when pause() comes before the sound has started
+    class FakeAudio {
+      preload = ''; currentTime = 0;
+      private reject: ((e: Error) => void) | null = null;
+      constructor(public src: string) {}
+      play() { return new Promise<void>((_, r) => { this.reject = r; }); }
+      pause() { this.reject?.(Object.assign(new Error('interrupted'), { name: 'AbortError' })); }
+    }
+    vi.stubGlobal('Audio', FakeAudio);
+    try {
+      spoken.length = 0;
+      const v = new Voice(speech, Object.fromEntries([w, other].map(x => [x.id, { p: x.p, normal: { file: `${x.id}.mp3`, hash: '' } }])), '/');
+      v.say(w); v.say(other); v.stop();
+      await flush();
+      expect(spoken).toEqual([]);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('does not start a sentence that was stopped while it loaded', async () => {
+    let started = 0, deliver: () => void = () => {};
+    class FakeContext {
+      state = 'running'; destination = {};
+      createBufferSource() { return { connect() {}, start() { started++; }, stop() {} }; }
+      decodeAudioData() { return Promise.resolve({ duration: 1 }); }
+    }
+    vi.stubGlobal('window', Object.assign(globalThis, { AudioContext: FakeContext }));
+    vi.stubGlobal('fetch', () => new Promise(r => { deliver = () => r({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(1)) }); }));
+    try {
+      const { SENTENCES } = await import('../../src/content/sentences');
+      const s = SENTENCES[0];
+      const v = new Voice(speech, {}, '/', { [s.id]: { text: s.text, normal: { file: 's.mp3', hash: '', words: null } } });
+      const playing = v.saySentence(s);
+      v.stop();
+      deliver();
+      await playing;
+      expect(started).toBe(0);
+    } finally { vi.unstubAllGlobals(); }
   });
 });

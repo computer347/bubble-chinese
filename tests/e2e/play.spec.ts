@@ -318,7 +318,7 @@ test('Today: new words up to the daily limit, then done and back home', async ({
   expect(seen.size).toBe(5);
   // the day's new words are done and nothing is due yet: Today ends and says so
   await waitFor(page, x => x.state === 'home', 'back home');
-  await expect(page.locator('#homeStats')).toContainText('All done for today');
+  await expect(page.locator('#homeStats')).toContainText(/All done for now\. Your next review is in \d+ minutes?/);
   await expect(page.locator('#todayBtn')).toBeDisabled();
   await expect(page.locator('#days')).toHaveText('1');
   await tab(page, 'you');

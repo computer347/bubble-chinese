@@ -55,3 +55,12 @@ describe('fitting and checking', () => {
     expect(pieceWords(s, 1)).toEqual([{ h: '不', p: 'bú' }]);
   });
 });
+
+describe('the path’s sentences to build', () => {
+  it('count another valid order as right', () => {
+    const item = PLUG_ITEMS.find(x => x.text === '他明天来。')!;
+    expect(checkOrder(item, ['他', '明天', '来']).ok).toBe(true);
+    expect(checkOrder(item, ['明天', '他', '来']).ok).toBe(true);
+    expect(checkOrder(item, ['来', '明天', '他']).ok).toBe(false);
+  });
+});

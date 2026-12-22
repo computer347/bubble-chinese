@@ -34,7 +34,7 @@ describe('SoftBody stability', () => {
     const vi = b.nearestDir(1, 0, 0);
     b.setGrab(vi);
     const grab = { vertex: vi, target: { x: 1.5, y: 0, z: 0 }, strength: 1600 };
-    const p = { ...PHYS.jelly, inertia: 0 };
+    const p = { ...PHYS.film, inertia: 0 };
     for (let s = 0; s < 400; s++) b.step(b.dt, p, 0, 0, 0, grab, 1.1 * 3.2);
     expect(b.d[vi * 3]).toBeGreaterThan(1);
   });

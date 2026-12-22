@@ -1,5 +1,5 @@
 import './styles.css';
-import './theme/glass.css';
+import './theme/clear.css';
 import './theme/ink.css';
 import { startGame, type GameHandle } from './game/game';
 import { Progress, IndexedDbStore, MemoryStore } from './game/progress';
@@ -22,6 +22,13 @@ async function boot(): Promise<void> {
     e2e
   });
   if (e2e) window.__squish = game;
+  // open tabs keep in step; a browser short of space is asked not to clear what has been learned
+  if (!e2e && 'BroadcastChannel' in window) progress.link(new BroadcastChannel('squish'));
+  if (!e2e && progress.log.length) void navigator.storage?.persist?.().catch(() => {});
+  // the built app works offline (tests ask for this with ?sw)
+  if (import.meta.env.PROD && (!e2e || params.has('sw')) && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+  }
 }
 
 /** ?fps shows a small frame-rate meter, for checking the performance budget on real devices. */

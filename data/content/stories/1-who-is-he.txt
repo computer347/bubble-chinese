@@ -12,7 +12,7 @@ by Claude (Anthropic) for Squish, awaiting native review | CC0
 他不是中国人，也不是我们的同学。 | He isn't Chinese, and he isn't one of our classmates.
 {小月=Xiǎo Yuè}不认识他，我也不认识他。 | Xiaoyue doesn't know him, and neither do I.
 他是学生吗？他是哪国人？ | Is he a student? Where is he from?
-他今年几岁？他叫什么名字？ | How old is he? What's his name?
+他今年多大？他叫什么名字？ | How old is he? What's his name?
 
 你们好！我叫{大卫=Dàwèi}。 | "Hello, everyone! My name is David."
 我是你们的老师。 | "I'm your teacher."

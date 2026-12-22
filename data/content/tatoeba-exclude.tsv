@@ -1,2 +1,3 @@
 # Tatoeba sentences rejected after review. One sentence id per line, a tab, and the reason.
 # scripts/import-tatoeba.mjs skips these; add a line and re-run it to drop a sentence.
+4761852	the English does not match (吃了很多饭 is "ate a lot", not "have a lot of food")

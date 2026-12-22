@@ -27,15 +27,21 @@ export function toneLine(stats: ReturnType<typeof toneAccuracy>): string {
  */
 export class Drawer {
   /** Whether taps on words play the slow voice. */
-  slow = false;
+  get slow(): boolean { return this.d.progress.data.settings.slow; }
 
   constructor(private readonly d: DrawerDeps) {
     const toggle = $('slowToggle');
     toggle.addEventListener('click', () => {
-      this.slow = !this.slow;
-      toggle.setAttribute('aria-pressed', String(this.slow));
-      toggle.textContent = this.slow ? 'Slow voice on' : 'Slow voice';
+      d.progress.set({ slow: !this.slow });
+      this.renderSlow();
     });
+    this.renderSlow();
+  }
+
+  renderSlow(): void {
+    const toggle = $('slowToggle');
+    toggle.setAttribute('aria-pressed', String(this.slow));
+    toggle.textContent = this.slow ? 'Slow voice on' : 'Slow voice';
   }
 
   /** Draws the list afresh. */

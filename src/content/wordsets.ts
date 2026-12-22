@@ -11,6 +11,9 @@ export const TOPICS: readonly WordGroup[] = PATH.units
   .filter(u => u.lessons.length)
   .map(u => ({ id: `topic:${u.id}`, title: u.title, zh: u.zh, words: u.lessons.flatMap(l => l.words).flatMap(id => byId.get(id) ?? []) }));
 
+/** The topics whose words are among those of the chosen levels. */
+export const topicGroups = (pool: readonly Word[]): WordGroup[] => { const has = new Set(pool.map(w => w.id)); return TOPICS.filter(t => t.words.every(w => has.has(w.id))); };
+
 /** Kinds of word, from the syllabus's parts of speech; a word can be of more than one. */
 const KINDS: readonly { id: string; title: string; zh: string; pos: readonly string[] }[] = [
   { id: 'kind:num', title: 'Numbers', zh: '数字', pos: ['num', 'numMw'] },

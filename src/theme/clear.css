@@ -1,0 +1,314 @@
+/* Clear: a plain page, black type, and one soap bubble that holds all the colour.
+   Everything here applies under body.style-clear. Hierarchy is size, weight and space; no boxes. */
+body.style-clear{
+  --soft:color-mix(in srgb, var(--ui) 6.5%, var(--bg));
+  --paper:var(--bg); --print-blue:var(--ui); --print-red:var(--ui); --on-print:var(--bg);
+  --tile:var(--soft); --serif:var(--font); --focus:#4A4F86;
+}
+body.style-clear.look-dark{ --focus:#B9BEFF; }
+body.style-clear :focus-visible{ outline:2px solid var(--focus); outline-offset:3px; }
+body.style-clear #stage:focus-visible{ outline:none; box-shadow:none; }
+
+/* ---------- type ---------- */
+body.style-clear :is(.home-title, .tab-title, .menu-head h2, .sheet-title, .lh, .plug-en, .r-en){ font-family:var(--font); font-weight:700; letter-spacing:-.015em; color:var(--ui); }
+body.style-clear :is(.home-title, .tab-title){ font-size:clamp(28px,3.4vw,36px); line-height:1.2; }
+body.style-clear :is(.sheet-title, .lh){ font-size:26px; line-height:1.25; }
+body.style-clear :is(.punit-no, .tab-h, .sheet-h, .lkicker, .lstep, .menu-sec h3, .shelf-title){ font-size:14px; font-weight:400; letter-spacing:0; text-transform:none; color:var(--ui-dim); opacity:1; }
+body.style-clear .tab-h{ font-size:20px; font-weight:700; color:var(--ui); margin:18px 0 -8px; }
+
+/* ---------- buttons: black for the way on, grey for the rest ---------- */
+body.style-clear :is(.next, .rplay, .sheet-apply, .pill.solid, .lfoot .next, .plug-foot .next, .r-done){ font:700 17px/1.2 var(--font); color:var(--bg); background:var(--ui); border:0; border-radius:28px; box-shadow:none; }
+body.style-clear .next{ min-height:56px; padding:0 30px; }
+body.style-clear :is(.pill:not(.solid), .hear, .forgot, .punit-note, .stop-write, .setchip, .lquit, .sheet-clear, .duechip, .pill-ink, .menu .close, .drawer .close){ color:var(--ui); background:var(--soft); border:0; font-family:var(--font); }
+body.style-clear :is(.pill:not(.solid), .hear, .forgot, .punit-note, .stop-write, .setchip, .lquit, .sheet-clear, .pill-ink):hover:not(:disabled){ background:color-mix(in srgb, var(--ui) 12%, var(--bg)); }
+body.style-clear :is(.hear, .pill){ padding:11px 18px; font-weight:500; }
+body.style-clear .levels button{ background:var(--soft); border:0; padding:12px 18px; }
+body.style-clear .levels button:is([aria-checked="true"], [aria-pressed="true"]){ background:var(--ui); color:var(--bg); }
+
+/* ---------- bubbles on the page: a picture of the same film the game draws ---------- */
+body.style-clear .mode{ background:var(--orb) center / 100% 100% no-repeat; box-shadow:none; animation:none; border-radius:50%; color:var(--ui); filter:none; }
+body.style-clear .mode:hover:not(:disabled){ transform:none; }
+body.style-clear :is(.orb-glyph, .stop-no){ color:var(--ui); text-shadow:none; font-weight:500; }
+.orb-twin{ position:fixed; z-index:3; pointer-events:none; background:var(--orb) center / 100% 100% no-repeat; }
+
+/* ---------- title and tab bars ---------- */
+body.style-clear .topbar{ background:var(--bg); box-shadow:none; }
+body.style-clear:not(.at-home) .topbar{ background:none; }
+body.style-clear .brand{ font-size:18px; font-weight:700; letter-spacing:0; }
+body.style-clear.at-home .topbar{ padding-left:calc(var(--sl) + 14px); padding-right:calc(var(--sr) + 14px); }
+body.style-clear.at-home .topbar{ grid-template-columns:auto 1fr; }
+body.style-clear.at-home .back{ display:none; }
+body.style-clear.at-home .topbar > *{ max-width:760px; }
+body.style-clear .tabbar{ width:auto; bottom:0; justify-content:center; gap:0; padding:6px 12px calc(var(--sb) + 8px); border-radius:0; background:var(--bg); box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
+body.style-clear .tabbar::before{ content:""; position:absolute; left:0; right:0; bottom:100%; height:28px; pointer-events:none; background:linear-gradient(0deg, var(--bg), transparent); }
+body.style-clear .tab-drop{ top:auto; bottom:calc(var(--sb) + 4px); height:3px; border-radius:2px; background:linear-gradient(var(--ui),var(--ui)) center / 26px 3px no-repeat; box-shadow:none; }
+body.style-clear .tabbtn{ flex:0 1 110px; color:var(--ui-dim); padding:8px 6px 9px; }
+body.style-clear .tabbtn .tab-zh{ font-size:21px; font-weight:300; }
+body.style-clear .tabbtn .tab-en{ font-size:13px; font-weight:400; letter-spacing:0; }
+body.style-clear .tabbtn[aria-current="page"]{ color:var(--ui); }
+body.style-clear .tabbtn[aria-current="page"] .tab-zh{ font-weight:700; }
+body.style-clear .tabbtn[aria-current="page"] .tab-en{ font-weight:700; }
+
+/* ---------- Path ---------- */
+body.style-clear .tab{ max-width:640px; }
+body.style-clear #tab-path{ text-align:left; }
+body.style-clear .fortune-day{ order:2; margin:-4px 0 6px; max-width:none; text-align:center; font-family:var(--font); font-style:normal; font-size:16px; line-height:1.5; color:var(--ui-dim); }
+body.style-clear .today{ order:1; display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:4px 16px; padding:0; }
+body.style-clear .home-stats{ text-align:right; font-size:15px; max-width:none; }
+body.style-clear :is(.hero, .duechip){ grid-column:1 / -1; }
+body.style-clear .duechip{ justify-self:center; }
+body.style-clear #tab-path > :is(.tab-title, .path-intro, .path-units){ order:3; }
+body.style-clear .hero{ display:flex; flex-direction:column; align-items:center; gap:18px; margin-top:6px; border-radius:28px; width:100%; }
+body.style-clear .hero-orb{ --size:min(272px, 68vw, 38vh); padding:0; gap:0; }
+body.style-clear .hero-n{ font:200 calc(var(--size) * .46)/1 var(--zh); letter-spacing:-.05em; }
+body.style-clear .hero-w{ font-size:clamp(16px, calc(var(--size) * .077), 21px); font-weight:500; }
+body.style-clear .hero .mode-name{ width:100%; display:grid; place-items:center; min-height:56px; border-radius:28px; background:var(--ui); color:var(--bg); font-size:18px; font-weight:700; letter-spacing:0; text-shadow:none; }
+body.style-clear .hero:disabled .mode-name{ background:var(--soft); color:var(--ui-dim); }
+body.style-clear .hero:disabled .hero-orb{ filter:none; opacity:1; }
+body.style-clear .hero:focus-visible{ outline:none; }
+body.style-clear .hero:focus-visible .mode-name{ outline:2px solid var(--focus); outline-offset:3px; }
+body.style-clear .hero:active:not(:disabled){ transform:none; }
+body.style-clear .hero-orb{ transition:transform .5s cubic-bezier(.34,1.56,.64,1); }
+body.style-clear .hero:active:not(:disabled) .hero-orb{ transform:scale(1.05,.94); transition-duration:.1s; }
+body.style-clear .path-intro{ margin:-10px 0 4px; text-align:left; font-size:15px; }
+body.style-clear .path-units{ gap:44px; }
+body.style-clear .path-level .path-intro{ margin-top:6px; }
+body.style-clear .sounds-card{ border:0; background:var(--soft); border-radius:20px; padding:16px 20px; }
+body.style-clear .sounds-t{ font-weight:700; }
+/* a unit: its characters large and light, its name bold beside them */
+body.style-clear .punit-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px; padding:0; border:0; background:none; border-radius:0; }
+body.style-clear .punit-zh{ order:0; font-size:38px; line-height:1.25; font-weight:200; }
+body.style-clear .punit-title{ order:1; font-size:20px; font-weight:700; letter-spacing:0; }
+body.style-clear .punit-no{ order:2; margin-left:auto; }
+body.style-clear .punit-topic{ order:3; flex-basis:100%; margin:0; font-size:15px; }
+body.style-clear .punit-note{ order:4; margin:10px 0 0; padding:10px 16px; font-size:14px; font-weight:500; }
+body.style-clear .punit-head .punit-test{ margin-left:-6px; }
+/* its lessons: a row each */
+body.style-clear .trail{ align-items:stretch; gap:2px; margin-top:12px; }
+body.style-clear .stop:nth-child(n){ transform:none; display:flex; align-items:center; gap:8px; }
+body.style-clear .stop-btn{ flex:1; min-width:0; flex-direction:row; gap:14px; padding:6px 0; border-radius:16px; text-align:left; }
+body.style-clear .stop .mode.mini{ --size:56px; }
+body.style-clear .stop-no{ font-size:20px; font-weight:500; }
+body.style-clear .stop-title{ max-width:none; text-align:left; font-size:18px; font-weight:400; }
+body.style-clear .stop.open .stop-title{ font-weight:700; }
+body.style-clear .stop.open .mode{ box-shadow:none; }
+body.style-clear .stop.locked .mode{ filter:none; opacity:1; background:none; box-shadow:inset 0 0 0 1px var(--line); }
+body.style-clear .stop.locked :is(.stop-title, .stop-no){ color:var(--ui-dim); opacity:1; }
+body.style-clear .stop-place{ margin-left:auto; font-size:14px; }
+body.style-clear .stop-write{ margin:0; padding:11px 15px; font-size:14px; font-weight:500; }
+
+/* ---------- Practice, Read, You ---------- */
+body.style-clear .tiles{ grid-template-columns:repeat(auto-fit, minmax(134px, 1fr)); gap:28px 14px; }
+body.style-clear :is(.card, .scard, .you-stat, .wcard){ background:none; border:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; color:var(--ui); }
+body.style-clear .card{ padding:6px; border-radius:24px; }
+body.style-clear .card .mode.mini{ --size:min(140px, 36vw); }
+@media (min-width:600px){ body.style-clear .card .mode.mini{ --size:122px; } }
+body.style-clear .card .orb-glyph{ font-size:58px; font-weight:400; }
+body.style-clear .card:disabled{ opacity:1; color:var(--ui-dim); }
+body.style-clear .card:disabled .mode{ filter:none; background:none; box-shadow:inset 0 0 0 1px var(--line); }
+body.style-clear .card:disabled .orb-glyph{ color:var(--ui-dim); }
+body.style-clear .card-name{ font-weight:700; letter-spacing:0; }
+body.style-clear .card-desc{ font-size:14px; min-height:0; }
+body.style-clear .card-meta{ background:none; padding:0; font-size:14px; font-weight:400; color:var(--ui-dim); }
+body.style-clear .setchip{ padding:13px 18px; }
+body.style-clear .stories{ grid-template-columns:1fr; gap:6px; }
+body.style-clear .scard{ padding:8px 0; gap:16px; border-radius:20px; }
+body.style-clear .scard:hover:not(:disabled){ background:none; }
+body.style-clear .scard .mode.mini{ --size:68px; }
+body.style-clear .scard-zh{ font-size:24px; font-weight:400; }
+body.style-clear .scard-en{ font-weight:700; }
+body.style-clear .scard-meta{ font-size:14px; }
+body.style-clear .story.locked .scard{ opacity:1; }
+body.style-clear .story.locked :is(.scard-zh, .scard-en, .orb-glyph){ color:var(--ui-dim); font-weight:400; }
+body.style-clear .story.locked .mode{ filter:none; opacity:1; background:none; box-shadow:inset 0 0 0 1px var(--line); }
+body.style-clear .wcard{ background:var(--soft); border-radius:20px; padding:14px 18px 16px; }
+body.style-clear .wcard .h{ font-weight:400; font-size:34px; }
+body.style-clear .wcard .tag{ font-weight:400; font-size:13px; }
+body.style-clear .wcard.wotd{ max-width:none; min-width:min(300px, 80vw); background:var(--soft); color:var(--ui); }
+body.style-clear .wcard.wotd .h{ font-size:64px; font-weight:200; }
+body.style-clear .wcard.wotd :is(.tag, .e){ color:var(--ui-dim); font-size:15px; }
+body.style-clear .wcard.wotd .p{ font-size:18px; }
+body.style-clear .you-stat{ padding:4px 0; }
+body.style-clear .you-stat b{ font:200 52px/1.1 var(--zh); letter-spacing:-.03em; }
+body.style-clear .you-stat span{ font-size:14px; }
+body.style-clear #tab-you .words button{ color:var(--ui); border:0; box-shadow:none; background:var(--soft); border-radius:16px; }
+body.style-clear .words .h{ font-weight:400; }
+body.style-clear .ygroup{ border:0; border-top:1px solid var(--line); border-radius:0; background:none; }
+body.style-clear .ygroup > summary{ padding:18px 0; border-radius:8px; }
+body.style-clear .yg-body{ padding:2px 0 22px; }
+body.style-clear #tab-you{ gap:0; }
+body.style-clear #tab-you > :is(.tab-title, .you-stats, .strip){ margin-bottom:18px; }
+body.style-clear .save-note{ background:var(--soft); border-left:0; }
+
+/* ---------- a question ---------- */
+body.style-clear .topbar .brand{ position:relative; }
+body.style-clear:not(.at-home) .brand{ font-size:15px; font-weight:400; color:var(--ui-dim); }
+body.style-clear .corner.tl{ left:calc(var(--sl) + 16px); right:calc(var(--sr) + 16px); max-width:none; top:calc(var(--st) + var(--bar) - 2px); display:flex; justify-content:center; pointer-events:none; }
+body.style-clear .q{ display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; }
+body.style-clear .ask{ order:0; margin:0; flex:none; font-size:clamp(21px, 6vw, 28px); line-height:1.25; font-weight:700; text-wrap:balance; }
+body.style-clear .pips{ order:1; min-height:22px; }
+body.style-clear .pips span{ display:none; }
+body.style-clear .pips small{ display:block; margin:0; font-size:15px; line-height:22px; color:var(--ui-dim); }
+/* what a wrong answer means takes the layer count's place */
+body.style-clear .sayline{ order:1; margin:0; font-size:15px; line-height:22px; font-weight:500; }
+body.style-clear .sayline:empty{ display:none; }
+body.style-clear .pips:has(~ .sayline:not(:empty)){ display:none; }
+body.style-clear .sayline:not(:empty){ animation:rise .3s ease-out; }
+@keyframes rise{ from{ opacity:0; transform:translateY(6px); } }
+body.style-clear .tip{ display:none; }
+body.style-clear .forgot{ position:fixed; left:50%; bottom:calc(var(--sb) + 18px); width:min(342px, calc(100vw - 48px)); min-height:52px; margin:0 0 0 calc(min(342px, 100vw - 48px) / -2); justify-content:center; border-radius:28px; font-size:17px; font-weight:700; pointer-events:auto; }
+body.style-clear .forgot small{ font-size:17px; font-weight:400; }
+body.style-clear .forgot:disabled{ opacity:1; color:var(--ui-dim); }
+body.style-clear.at-home :is(.forgot, .corner), body.style-clear:has(:is(#note, #lesson, #reader, #plug):not([hidden])) :is(.forgot, .q, .ans){ visibility:hidden; }
+
+/* the word, inside the bubble */
+.inword{ position:fixed; z-index:2; left:0; top:0; width:0; height:0; pointer-events:none; color:var(--ui); will-change:transform; }
+.inword[hidden]{ display:none; }
+.inword span{ position:absolute; left:0; top:0; translate:-50% -50%; width:max-content; min-width:min-content; max-width:172px; text-align:center; text-wrap:balance; font:500 34px/1.15 var(--font); animation:wordin .35s ease-out; }
+.inword.zh span{ max-width:none; white-space:nowrap; font-family:var(--zh); line-height:1.1; }
+@keyframes wordin{ from{ opacity:0; scale:.86; } }
+
+/* the answers: plain words, underlined as the bubble is pulled to them */
+body.style-clear .ans{
+  --hot:0; --away:0; overflow:visible; border:2px solid transparent; border-radius:26px; padding:9px 14px; min-height:48px;
+  font:500 clamp(14px, min(4.9vw, (22vw - 8px) / (var(--w, 6) * .56)), 21px)/1.25 var(--font); hyphens:manual; color:var(--ui); filter:opacity(calc(1 - var(--away) * .55));
+  display:grid; place-items:center;
+}
+body.style-clear.at-home .ans{ display:none; }
+body.style-clear .ans:hover{ border-color:transparent; }
+body.style-clear .ans::before{ display:none; }
+body.style-clear .ans.lit{ color:var(--ui); border-color:transparent; }
+body.style-clear .ans.zh{ font-family:var(--zh); font-size:clamp(20px, min(8vw, (24vw - 8px) / min(var(--w, 2), 4)), 36px); font-weight:500; padding:5px 14px 9px; }
+body.style-clear .ans-t{ position:relative; }
+body.style-clear .ans-t::before{ content:""; position:absolute; left:0; right:0; bottom:-5px; height:3px; border-radius:2px; background:currentColor; transform:scaleX(var(--hot)); }
+@media (hover:hover){ body.style-clear .ans:not(.tried):hover .ans-t::before{ transform:scaleX(max(var(--hot), .25)); transition:transform .2s; } }
+body.style-clear .ans-t::after{ content:""; position:absolute; left:-4px; right:-4px; top:52%; height:2px; background:currentColor; transform:scaleX(0); transform-origin:0 50%; transition:transform .18s cubic-bezier(.2,.8,.2,1); }
+body.style-clear .ans.tried{ color:var(--ui-dim); border-color:transparent; }
+body.style-clear .ans.tried .ans-t::after{ transform:scaleX(1); }
+body.style-clear .ans.yes{ color:var(--ui); border-color:transparent; }
+body.style-clear .ans.yes .ans-t::before{ transform:scaleX(1); }
+body.style-clear .ans::after{ content:""; position:absolute; left:50%; top:-12px; width:16px; height:8px; margin-left:-8px; border-left:2.5px solid var(--ui); border-bottom:2.5px solid var(--ui); transform:rotate(-45deg) scale(.4); opacity:0; transition:transform .18s cubic-bezier(.2,.8,.2,1), opacity .12s; }
+body.style-clear .ans.yes::after{ opacity:1; transform:rotate(-45deg); }
+body.style-clear .ans.hint{ animation:none; border-color:var(--ui); font-weight:700; }
+body.style-clear .ans.reveal{ border-style:solid; }
+body.style-clear .ans:focus-visible{ outline:2px solid var(--focus); outline-offset:2px; }
+body.style-clear .ans[data-edge="top"]{ top:calc(var(--st) + var(--bar) + 66px); }
+body.style-clear .ans[data-edge="bottom"]{ bottom:calc(var(--sb) + 80px); }
+body.style-clear .ans:is([data-edge="left"], [data-edge="right"]){ max-width:22vw; min-width:min-content; padding-left:4px; padding-right:4px; }
+body.style-clear .ans.zh:is([data-edge="left"], [data-edge="right"]){ min-width:0; max-width:26vw; }
+body.style-clear .ans[data-edge="left"]{ left:calc(var(--sl) + 10px); }
+body.style-clear .ans[data-edge="right"]{ right:calc(var(--sr) + 10px); }
+@media (min-width:721px){
+  body.style-clear .ans[data-edge="left"]{ left:max(calc(var(--sl) + 24px), calc(50vw - 460px)); }
+  body.style-clear .ans[data-edge="right"]{ right:max(calc(var(--sr) + 24px), calc(50vw - 460px)); }
+  body.style-clear .ans:is([data-edge="left"], [data-edge="right"]){ max-width:22vw; }
+}
+body.style-clear .dictation{ bottom:calc(var(--sb) + 88px); }
+body.style-clear .dictation input{ border:0; background:var(--soft); border-radius:28px; padding:14px 22px; }
+
+/* ---------- the result: the word, grown out of the bubble ---------- */
+body.style-clear .note{ place-items:start center; padding:0; background:var(--bg); overflow-y:auto; pointer-events:auto; }
+body.style-clear .note-inner{ width:min(560px, 100%); min-height:100%; gap:0; padding:calc(var(--st) + var(--bar) + 12px) 24px calc(var(--sb) + 18px); }
+body.style-clear .slip{ width:100%; margin:auto 0; padding:0 0 20px; background:none; box-shadow:none; color:var(--ui); display:flex; flex-direction:column; cursor:default; }
+body.style-clear .perf, body.style-clear .lucky, body.style-clear .zhinfo .lbl{ display:none; }
+body.style-clear .learnrow{ order:0; flex-direction:column; gap:14px; text-align:center; }
+body.style-clear .zhbig{ font-size:clamp(88px, 27vw, 140px); font-weight:400; line-height:1.1; white-space:nowrap; }
+body.style-clear .zhinfo{ flex:none; }
+body.style-clear .zhinfo .py{ font-size:25px; font-weight:400; line-height:1.35; }
+body.style-clear .zhinfo .en{ font-size:25px; font-weight:700; line-height:1.35; }
+body.style-clear .learnrow .hearbtns{ flex-basis:auto; justify-content:center; }
+body.style-clear .example{ order:1; margin-top:30px; padding-top:0; border:0; text-align:center; }
+body.style-clear .example .lbl{ display:none; }
+body.style-clear .example .ex-zh{ justify-content:center; }
+body.style-clear .example .hearbtns{ justify-content:center; }
+body.style-clear .ex-en{ font-size:16px; color:var(--ui-dim); }
+body.style-clear .ex-src{ font-size:12px; }
+body.style-clear .result{ order:3; margin:22px 0 0; font-size:14px; color:var(--ui-dim); }
+body.style-clear .fortune{ order:2; margin:26px 0 0; font-family:var(--font); font-size:16px; line-height:1.5; color:var(--ui-dim); }
+body.style-clear .note .next{ width:100%; flex:none; position:sticky; bottom:calc(var(--sb) + 14px); box-shadow:0 0 0 8px var(--bg), 0 30px 0 8px var(--bg); }
+body.style-clear .flame.lit .flame-ico{ background:currentColor; }
+body.style-clear .popchip{ background:var(--ui); color:var(--bg); box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; font-weight:700; }
+
+/* ---------- lessons, reader, plug, sheets ---------- */
+body.style-clear .lesson{ padding:calc(var(--st) + var(--bar)) 0 0; place-items:stretch center; }
+body.style-clear .lcard{ width:min(620px, 100%); height:100%; max-height:none; padding:4px 24px calc(var(--sb) + 18px); border-radius:0; box-shadow:none; gap:18px; }
+body.style-clear .lbar{ flex:none; height:3px; background:var(--soft); }
+body.style-clear .lbody{ gap:16px; margin:auto 0; }
+body.style-clear .lquit{ padding:11px 16px; font-size:14px; font-weight:500; }
+body.style-clear .lfoot{ position:sticky; bottom:0; z-index:1; padding-top:8px; background:var(--bg); }
+body.style-clear .lfoot .next{ width:100%; }
+body.style-clear .lfoot .next:disabled{ opacity:1; background:var(--soft); color:var(--ui-dim); }
+body.style-clear .lp{ font-size:17px; } body.style-clear .lp.small{ font-size:15px; color:var(--ui-dim); opacity:1; }
+body.style-clear .meet-h{ font-size:clamp(104px, 32vw, 150px); font-weight:400; }
+body.style-clear .meet-p{ font-size:24px; font-weight:400; }
+body.style-clear .meet-e{ font-size:24px; font-weight:700; }
+body.style-clear :is(.meet-ex, .gex, .r-foot){ border-top:0; }
+body.style-clear .ex-zh .tok .hz{ font-weight:400; }
+body.style-clear .ex-zh .tok .py{ font-size:13px; color:var(--ui-dim); opacity:1; }
+body.style-clear .ex-zh .tok.me .hz{ font-weight:700; }
+body.style-clear .dbubble{ background:var(--soft); border-radius:20px; padding:10px 16px 12px; }
+body.style-clear .side-r .dbubble{ background:none; box-shadow:inset 0 0 0 1.5px var(--line); }
+body.style-clear .side-r .dwho{ background:none; color:var(--ui); box-shadow:inset 0 0 0 1.5px var(--ui); }
+body.style-clear .den{ font-size:15px; opacity:1; color:var(--ui-dim); }
+body.style-clear .dplay{ width:44px; height:44px; border:0; background:var(--soft); }
+body.style-clear :is(.lopt, .soundbtn){ border:0; background:var(--soft); border-radius:18px; padding:16px 20px; font-size:18px; font-weight:500; }
+body.style-clear .soundbtn{ padding:10px 14px; }
+body.style-clear .lopt:hover{ background:color-mix(in srgb, var(--ui) 11%, var(--bg)); }
+body.style-clear .lopt.yes{ background:var(--ui); color:var(--bg); }
+body.style-clear .lopt.yes:not(.ear)::after{ content:"✓"; float:right; font-weight:700; }
+body.style-clear .lopt.nope{ background:var(--soft); color:var(--ui-dim); text-decoration:line-through; text-decoration-thickness:2px; }
+body.style-clear .lopt.yes .contour{ stroke:var(--bg); } body.style-clear .lopt.nope .contour{ stroke:var(--ui-dim); }
+body.style-clear .lopt.yes :is(.big, .h, [lang]){ color:var(--bg); }
+body.style-clear .btile{ border:0; box-shadow:none; border-radius:16px; padding:8px 14px 10px; }
+body.style-clear .btile .hz{ font-weight:500; } body.style-clear .btile .py{ font-size:13px; color:var(--ui-dim); }
+body.style-clear .banswer{ border:0; border-bottom:2px solid var(--line); border-radius:0; padding:10px 0; }
+body.style-clear .banswer:is(.right, .shown){ background:none; border-color:var(--ui); }
+body.style-clear .say input{ border:0; background:var(--soft); border-radius:18px; padding:16px 18px; }
+body.style-clear .say.right input{ background:var(--soft); box-shadow:inset 0 0 0 2px var(--ui); }
+body.style-clear .say .hear{ min-height:52px; }
+body.style-clear .sayword{ background:var(--soft); border-radius:12px; }
+body.style-clear .strokebox{ background:none; }
+body.style-clear .reader-page{ border-radius:0; box-shadow:none; padding:10px 10px 26px; }
+body.style-clear .r-head{ text-align:left; margin-bottom:24px; }
+body.style-clear .r-title{ font-size:clamp(48px, 15vw, 72px); font-weight:200; }
+body.style-clear .r-en{ font-size:20px; } body.style-clear .r-meta{ font-size:15px; letter-spacing:0; opacity:1; color:var(--ui-dim); }
+body.style-clear .r-w rt{ color:var(--ui-dim); }
+body.style-clear .r-w.lit, body.style-clear .r-w.shown{ background:none; box-shadow:0 3px 0 -0px var(--ui); border-radius:0; }
+body.style-clear .r-sent:is(.shown, .playing, .pressing){ background:var(--soft); }
+body.style-clear .reader-bar{ background:var(--bg); box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; border-radius:0; padding:8px 10px 12px; }
+body.style-clear .rplay{ padding:14px 22px; font-size:15px; }
+/* a tapped word's meaning comes in a bubble of its own */
+body.style-clear .rpop{ background:var(--bg); box-shadow:0 0 0 1px var(--line), 0 14px 34px -14px rgba(0,0,0,.35); -webkit-backdrop-filter:none; backdrop-filter:none; border-radius:20px; }
+body.style-clear .rpop:has(.rpop-word){ width:172px; height:172px; padding:22px; display:grid; place-content:center; border-radius:50%; box-shadow:none; background:var(--orb) center / 100% 100% no-repeat, radial-gradient(circle closest-side, var(--bg) 97%, transparent 100%); }
+body.style-clear .rpop[hidden]{ display:none; }
+body.style-clear .rpop:has(.rpop-word)::after{ display:none; }
+body.style-clear .rpop-word{ flex-direction:column; align-items:center; gap:0; text-align:center; }
+body.style-clear .rpop-h{ font-size:36px; font-weight:500; line-height:1.15; } body.style-clear .rpop-p{ font-weight:400; } body.style-clear .rpop-e{ font-weight:700; flex-basis:auto; }
+body.style-clear .sheet-panel{ background:var(--bg); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none; }
+body.style-clear :is(.sheet-head, .sheet-foot){ border-color:transparent; }
+body.style-clear :is(.wgroup, .plug-sockets, .plug-stage){ border:0; background:var(--soft); }
+body.style-clear .wpick{ border-color:var(--line); }
+body.style-clear .plug-stage{ background:none; font-size:15px; font-weight:400; }
+
+/* a phone on its side: the question and "I forgot" go to the corners */
+@media (max-height:460px){
+  body.style-clear .corner.tl{ justify-content:flex-start; right:auto; max-width:32vw; }
+  body.style-clear .q{ align-items:flex-start; text-align:left; }
+  body.style-clear .ask{ font-size:18px; }
+  body.style-clear .forgot{ left:calc(var(--sl) + 16px); margin:0; width:auto; min-height:44px; bottom:calc(var(--sb) + 14px); font-size:15px; }
+  body.style-clear .forgot small{ font-size:15px; }
+  body.style-clear .ans[data-edge="top"]{ top:calc(var(--st) + 10px); }
+  body.style-clear .ans[data-edge="bottom"]{ bottom:calc(var(--sb) + 8px); }
+  body.style-clear:not(.at-home) .topbar .brand{ visibility:hidden; }
+  /* Today in a row: the bubble, then what it starts */
+  body.style-clear .hero{ flex-direction:row; justify-content:center; gap:28px; margin:0; }
+  body.style-clear .hero-orb{ --size:42vh; }
+  body.style-clear .hero .mode-name{ width:min(300px, 44vw); }
+  body.style-clear .ans.zh{ font-size:28px; }
+  body.style-clear .zhbig{ font-size:76px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .inword span, body.style-clear .sayline:not(:empty){ animation:none; }
+  body.style-clear :is(.hero-orb, .ans-t::after, .ans::after){ transition:none; }
+}

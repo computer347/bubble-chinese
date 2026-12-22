@@ -11,11 +11,15 @@ import { Ambient } from '../render/ambient';
 import { Bubble, type BubbleState, type Edge } from '../bubble/bubble';
 import { Chips } from '../ui/chips';
 import { Hud } from '../ui/hud';
+import { Prompt } from '../ui/prompt';
+import { bubblePicture } from '../render/film';
 import { Slip } from '../ui/slip';
 import { Dictation } from '../ui/dictation';
 import { Drawer } from '../ui/drawer';
 import { Shell, type Tab, type StartArg } from '../ui/shell';
 import { Settings } from '../ui/menu';
+import { Keep } from '../ui/keep';
+import { Offline } from '../ui/offline';
 import { LESSONS } from '../content/path';
 import { todayLeft, TodayMode } from '../modes/today';
 import { PathMode, type PathStatus } from '../modes/path';
@@ -97,7 +101,7 @@ export function startGame(opts: GameOptions): GameHandle {
     }
   });
   stage.onResize(() => chips.measure());
-  // the world behind the tabs: soft bubbles or lantern glows drifting under the glass
+  // the world behind the tabs in the ink style: lantern glows drifting
   const ambient = new Ambient(reduceMotion);
   stage.scene.add(ambient.group);
   stage.onResize(() => ambient.resize(stage.visW, stage.visH));
@@ -108,6 +112,7 @@ export function startGame(opts: GameOptions): GameHandle {
   };
 
   const hud = new Hud();
+  const prompt = new Prompt(stage.backdrop);
   const drawer = new Drawer({ progress, voice, pool });
   const slip = new Slip({ sound, speech, voice, reduceMotion, slow: () => drawer.slow });
   const dictation = new Dictation(reduceMotion, text => { if (current instanceof LayeredMode) current.typed(text); });
@@ -124,11 +129,11 @@ export function startGame(opts: GameOptions): GameHandle {
   function fit(instant = false): void {
     const W = window.innerWidth, H = window.innerHeight, d = bubble.designed();
     const answers = dictation.shown ? [shown($('dictation'))] : chips.layoutRects();
-    const panels = [...document.querySelectorAll('.corner, .topbar')].map(shown);
+    const panels = [...document.querySelectorAll('.corner, .topbar, #forgot')].map(shown);
     const obstacles = [...answers, ...panels].filter((q): q is Rect => !!q);
     // the resting bubble bobs 0.05 world units each way (none with reduced motion); a little more for spring lag
     const bob = reduceMotion ? 0 : 0.05 * 1.3 * H / stage.visH;
-    const f = fitBubble({ W, H, x: W / 2, obstacles, maxR: d.r, prefY: d.y, tail: THEMES[progress.data.settings.style].tail, bob });
+    const f = fitBubble({ W, H, x: W / 2, obstacles, maxR: d.r, prefY: d.y, tail: THEMES[progress.data.settings.style].tail, stay: THEMES[progress.data.settings.style].stay, bob });
     lastFit = { ...f, at: performance.now(), obstacles };
     bubble.place(f.y, f.r, instant);
   }
@@ -140,9 +145,9 @@ export function startGame(opts: GameOptions): GameHandle {
     if (!playing || refit) return;
     refit = requestAnimationFrame(() => { refit = 0; if (bubble.state !== 'popping' && bubble.state !== 'hidden') fit(); });
   });
-  document.querySelectorAll('.ans, .corner, .topbar, #dictation').forEach(el => watch.observe(el));
+  document.querySelectorAll('.ans, .corner, .topbar, #forgot, #dictation').forEach(el => watch.observe(el));
 
-  const ctx: ModeContext = { stage, bubble, chips, hud, slip, dictation, sound, speech, voice, progress, session, pool, updateHud, fit, home: () => showHome(), practicePool };
+  const ctx: ModeContext = { stage, bubble, chips, hud, prompt, slip, dictation, sound, speech, voice, progress, session, pool, updateHud, fit, home: () => showHome(), practicePool };
   const modes = new Map<ModeId, Mode>(MODES.filter(m => m.make).map(m => [m.id, m.make!(ctx)]));
   let current: Mode | null = null;
   let currentId: ModeId | null = null;
@@ -157,13 +162,13 @@ export function startGame(opts: GameOptions): GameHandle {
     onEnter: (id, from, arg) => enter(id, arg, from),
     onTab: tab => { if (tab === 'you') { updateHud(); drawer.render(); } }
   });
-  new Settings({
+  const settings = new Settings({
     progress,
     onStudy: () => { updateHud(); if (home.shown) home.render(); },
     onStyle: style => applyStyle(style)
   });
 
-  /* ---------- style: soap bubbles, or ink and lanterns; light or dark ---------- */
+  /* ---------- style: Clear, or ink and lanterns; light or dark ---------- */
   const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)');
   const lookMode = (): 'light' | 'dark' => progress.data.settings.appearance ?? (systemDark?.matches ? 'dark' : 'light');
   // following the device: its switch changes the look too
@@ -171,13 +176,18 @@ export function startGame(opts: GameOptions): GameHandle {
   function applyStyle(style: StyleId, instant = false): void {
     const theme = THEMES[style], mode = lookMode();
     document.body.classList.toggle('style-ink', style === 'ink');
+    document.body.classList.toggle('style-clear', style !== 'ink');
     document.body.classList.toggle('look-dark', mode === 'dark');
     document.body.classList.toggle('look-light', mode === 'light');
     document.documentElement.style.colorScheme = mode;
     stage.palettes = theme.palettes[mode];
+    stage.homeShare = theme.homeY;
+    stage.homeY = stage.visH * theme.homeY;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.palettes[mode][0].bg);
     stage.backdrop.setStyle(theme.wallFonts, theme.paper);
     stage.commitPalette(0, instant);
     bubble.setTheme(theme);
+    prompt.setInside(theme.wordInside);
     ambient.setStyle(style === 'ink', mode === 'dark');
     // the page's fonts changed, so the answers' sizes did too
     chips.measure();
@@ -189,7 +199,7 @@ export function startGame(opts: GameOptions): GameHandle {
     current?.stop();
     current = null; currentId = null; playing = false;
     chips.out();
-    stage.backdrop.setWord('', false);
+    prompt.set('', false);
     home.show();
     ambient.show(true);
     updateHud();
@@ -204,6 +214,10 @@ export function startGame(opts: GameOptions): GameHandle {
     mode.prepare?.();
     const target = from ?? document.querySelector<HTMLElement>(`[data-mode="${id}"]`);
     ambient.show(false);
+    // a game's first bubble grows out of the button it was started from
+    const orb = target?.querySelector('.mode')?.getBoundingClientRect();
+    const grows = orb && document.body.classList.contains('style-clear') && ['today', 'words', 'listen'].includes(id);
+    bubble.comeFrom(grows ? { x: orb.left + orb.width / 2, y: orb.top + orb.height / 2, r: orb.width / 2 } : null);
     home.leave(target, () => { playing = true; mode.start(arg); });
   }
   $('homeBtn').addEventListener('click', () => showHome());
@@ -217,32 +231,64 @@ export function startGame(opts: GameOptions): GameHandle {
   });
   canvas.addEventListener('keydown', e => current?.key?.(e));
   const soundBtn = $('sound');
-  soundBtn.addEventListener('click', () => {
-    sound.unlock();
-    const on = !sound.enabled;
+  function applySound(on: boolean): void {
     sound.setEnabled(on);
     speech.enabled = on;
     voice.enabled = on;
     if (!on) voice.stop();
     soundBtn.textContent = on ? 'Sound on' : 'Sound off';
     soundBtn.setAttribute('aria-pressed', String(on));
+  }
+  soundBtn.addEventListener('click', () => {
+    sound.unlock();
+    applySound(!sound.enabled);
+    progress.set({ sound: sound.enabled });
   });
   $('wobble').addEventListener('input', e => bubble.setWobble(+(e.target as HTMLInputElement).value / 100));
+  $('wobble').addEventListener('change', e => progress.set({ wobble: +(e.target as HTMLInputElement).value }));
   $('detail').addEventListener('input', e => {
     const input = e.target as HTMLInputElement, idx = +input.value;
     if (bubble.state === 'popping' || bubble.dragging) { input.value = String(bubble.detailIndex); return; }
-    if (idx !== bubble.detailIndex) { bubble.setDetail(idx); bubble.poke(20, 0.03); }
+    if (idx !== bubble.detailIndex) { bubble.setDetail(idx); bubble.poke(20, 0.03); progress.set({ detail: idx }); }
   });
 
   /* ---------- boot ---------- */
-  bubble.setDetail(1);
+  /** Puts the saved settings in force: at the start, after a restore, and when another tab changes them. */
+  function applySettings(instant = false): void {
+    const s = progress.data.settings;
+    ($('wobble') as HTMLInputElement).value = String(s.wobble);
+    bubble.setWobble(s.wobble / 100);
+    if (s.sound !== sound.enabled) applySound(s.sound);
+    drawer.renderSlow();
+    settings.render();
+    applied = `${s.style} ${s.appearance}`;
+    applyStyle(s.style, instant);
+  }
+  let applied = '';
+  const keep = new Keep(progress, () => { applySettings(); home.render(); drawer.render(); updateHud(); });
+  new Offline();
+  progress.onChange = () => {
+    keep.render();
+    // mid-game only the numbers change; the look and lists follow on the home screen
+    updateHud();
+    if (playing || current) return;
+    const s = progress.data.settings;
+    if (applied !== `${s.style} ${s.appearance}`) applySettings(); else settings.render();
+    home.render();
+    if (home.tab === 'you') drawer.render();
+  };
+
+  // the round buttons wear a picture of the same soap film the game draws
+  const picture = bubblePicture(stage.renderer);
+  if (picture) document.documentElement.style.setProperty('--orb', `url(${picture})`);
+  bubble.setDetail(progress.data.settings.detail ?? 1);
   stage.resize();
-  applyStyle(progress.data.settings.style, true);
+  applySettings(true);
   showHome();
   hud.modeLabel(null);
   if (!reduceMotion) gsap.from('.topbar', { opacity: 0, y: -10, duration: 0.8, delay: 0.3, ease: 'power2.out' });
   let clock = 0;
-  stage.run(dt => { clock += dt; ambient.update(dt, clock); return bubble.update(dt); });
+  stage.run(dt => { clock += dt; ambient.update(dt, clock); const ball = bubble.update(dt); prompt.follow(bubble.inside()); return ball; });
   document.fonts?.ready.then(() => { stage.backdrop.layout(); chips.measure(); }).catch(() => {});
 
   // the bubble is hidden while playing only between a burst core and the next bubble, while the slip is up

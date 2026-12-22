@@ -1,0 +1,22 @@
+story which-way | Which way? | 往左还是往右？ | 2 | city
+by Claude (Anthropic) for Squish, awaiting native review | CC0
+
+{李明=Lǐ Míng}是我们班的新同学。 | Li Ming is new in our class.
+他个子很高，眼睛很大，很爱笑。 | He's tall, with big eyes, and he loves to laugh.
+我们班的男孩儿和女孩儿都喜欢他。 | All the boys and girls in our class like him.
+
+星期五下午，他请我去他家玩。 | On Friday afternoon he invites me over to his home.
+他说：从车站往右走，五分钟就到了。 | He says: from the station go right, and you're there in five minutes.
+我下了公交车，往左走。 | I get off the bus and go left.
+我走了二十分钟，还没有看见他家。 | I walk for twenty minutes and still don't see his home.
+
+我给他打电话：不好意思，我不知道我在哪儿！ | I call him: sorry, I don't know where I am!
+他问：你旁边有什么？ | He asks: what's next to you?
+我说：有一个小学，门口有一只小狗。 | I say: there's a primary school, with a little dog at the entrance.
+
+他笑了：那是我家的狗！ | He laughs: that's our dog!
+他说：我妈妈是那个小学的老师，她经常跟狗一起去上班。 | He says: my mum is a teacher at that school. She often goes to work with the dog.
+你等一会儿，我现在就去找你。 | Wait a moment, I'll come and find you now.
+
+我跟小狗一起等他。 | The little dog and I wait for him together.
+这只狗比我还认识路！ | This dog knows the way better than I do!

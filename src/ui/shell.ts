@@ -4,7 +4,7 @@ import { FORTUNES } from '../content/fortunes';
 import wordOfDayList from '../content/generated/word-of-day.json';
 import type { Voice } from '../audio/voice';
 import type { Progress } from '../game/progress';
-import { dailyIndex, streakDays, practisedToday } from '../game/daily';
+import { dailyIndex, dayKey, streakDays, practisedToday } from '../game/daily';
 import type { ModeId, ModeInfo } from '../modes';
 import { PathView } from './pathview';
 import { StoryList } from './storylist';
@@ -12,13 +12,14 @@ import { writableChars } from '../modes/write';
 import { PLUG_ITEMS, STAGES, USED_STAGES, openStage } from '../game/plug';
 import { WordSetSheet } from './wordset';
 import type { Unit } from '../content/path';
+import type { TodayLeft } from '../modes/today';
 import { $ } from './dom';
 
 export type Tab = 'path' | 'practice' | 'read' | 'you';
 export const TABS: readonly Tab[] = ['path', 'practice', 'read', 'you'];
 
 /** What a tile or path stop starts: a mode, with what it should open. */
-export type StartArg = { kind: 'lesson' | 'write'; index: number } | { kind: 'note'; unit: Unit } | { kind: 'story'; id: string } | { kind: 'due' };
+export type StartArg = { kind: 'lesson'; index: number; again?: boolean } | { kind: 'write'; index: number } | { kind: 'test'; unit: number } | { kind: 'note'; unit: Unit } | { kind: 'sounds' } | { kind: 'story'; id: string } | { kind: 'due' };
 
 export interface ShellDeps {
   progress: Progress;
@@ -29,7 +30,7 @@ export interface ShellDeps {
   /** The words free practice draws from (the chosen word set, or the whole pool). */
   practicePool(): readonly Word[];
   /** What Today still holds: reviews due now, and new words still allowed today. */
-  today(): { due: number; fresh: number };
+  today(): TodayLeft;
   /** Starts a mode from the element that was tapped (its orb zooms into the task). */
   onEnter(mode: ModeId, from: HTMLElement | null, arg?: StartArg): void;
   /** A tab was opened (so the words list and stats can be drawn fresh). */
@@ -41,11 +42,19 @@ const DAY_WORDS = wordOfDayList as DayWord[];
 
 /**
  * The word of the day: a word from the level above what the app teaches. Today it comes from the
- * HSK 3 list with CC-CEDICT meanings; swap this function for a fetched source later.
+ * HSK 3 list with hand-written meanings; swap this function for a fetched source later.
  */
 export function wordOfDay(now = new Date()): Word {
   const d = DAY_WORDS[dailyIndex(now, DAY_WORDS.length, 'word')];
   return { id: `${d.h}|${d.p}`, h: d.h, p: d.p, pn: d.pn, e: d.e, level: d.level, pos: [] };
+}
+
+/** What Today says once nothing is left: words just learned come back the same day, in minutes. */
+export function doneText(next: Date | null, now: Date): string {
+  if (!next || dayKey(next) !== dayKey(now)) return 'All done for today. Come back tomorrow, or take the next lesson below.';
+  const min = Math.max(1, Math.ceil((next.getTime() - now.getTime()) / 60_000));
+  const when = min < 60 ? `in ${min} ${min === 1 ? 'minute' : 'minutes'}` : `at ${next.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+  return `All done for now. Your next review is ${when}, or take the next lesson below.`;
 }
 
 /** The fortune of the day, the same all day. */
@@ -74,9 +83,12 @@ export class Shell {
     this.pathView = new PathView({
       reduceMotion: d.reduceMotion,
       done: () => d.progress.data.path.done,
-      onLesson: (i, el) => d.onEnter('path', el, { kind: 'lesson', index: i }),
+      at: () => d.progress.data.path.at,
+      onLesson: (i, el, again) => d.onEnter('path', el, { kind: 'lesson', index: i, again }),
+      onTest: (unit, el) => d.onEnter('path', el, { kind: 'test', unit }),
       onNote: (u, el) => d.onEnter('path', el, { kind: 'note', unit: u }),
-      onWrite: (i, el) => d.onEnter('path', el, { kind: 'write', index: i })
+      onWrite: (i, el) => d.onEnter('path', el, { kind: 'write', index: i }),
+      onSounds: el => d.onEnter('path', el, { kind: 'sounds' })
     });
     this.wordSet = new WordSetSheet({ progress: d.progress, reduceMotion: d.reduceMotion, pool: d.pool, onChange: () => this.render() });
     this.stories = new StoryList({
@@ -101,6 +113,18 @@ export class Shell {
       return li;
     }));
     this.bar.querySelectorAll<HTMLButtonElement>('.tabbtn').forEach(b => b.addEventListener('click', () => this.open(b.dataset.tab as Tab)));
+    // reviews come due, and days turn over, while the home screen is open
+    window.setInterval(() => this.refresh(), 30_000);
+    document.addEventListener('visibilitychange', () => this.refresh());
+  }
+
+  private day = '';
+  /** Brings what depends on the time up to date, without redrawing the lessons. */
+  private refresh(): void {
+    if (!this.shown || document.hidden) return;
+    const now = new Date();
+    if (this.tab === 'path') { this.renderDays(now); this.renderToday(now); }
+    else if (this.day !== dayKey(now)) this.render();
   }
 
   get shown(): boolean { return !this.el.hidden; }
@@ -132,27 +156,37 @@ export class Shell {
     else gsap.to(drop, { x, width: w, duration: this.d.reduceMotion ? 0.05 : 0.5, ease: 'elastic.out(1,.75)' });
   }
 
+  private renderDays(now: Date): void {
+    const { progress } = this.d;
+    this.day = dayKey(now);
+    $('days').textContent = String(streakDays(progress.log, now));
+    $('daysBox').classList.toggle('lit', practisedToday(progress.log, now));
+  }
+
+  /** The Today bubble and the lines around it. */
+  private renderToday(now: Date): void {
+    const { progress } = this.d;
+    $('fortuneDay').textContent = fortuneOfDay(now);
+    const { due, fresh, next } = this.d.today();
+    const done = !due && !fresh;
+    // characters due to write: Today's writing reviews, one tap away
+    const toWrite = progress.dueCount('write', writableChars(this.d.pool(), progress.cards('words')));
+    $('writeDue').hidden = toWrite === 0;
+    $('writeDueN').textContent = `${toWrite} ${toWrite === 1 ? 'character' : 'characters'} to write`;
+    $('homeStats').textContent = done ? doneText(next, now)
+      : `${due} ${due === 1 ? 'review' : 'reviews'} due · ${fresh} new ${fresh === 1 ? 'word' : 'words'}`;
+    const count = due + fresh;
+    $('todayCount').textContent = done ? '✓' : String(count);
+    $('todayWhat').textContent = done ? '' : `${due ? '' : 'new '}${count === 1 ? 'word' : 'words'}`;
+    $('todayName').textContent = done ? 'Done' : practisedToday(progress.log, now) ? 'Keep going' : 'Start';
+    ($('todayBtn') as HTMLButtonElement).disabled = done;
+  }
+
   render(): void {
     const { progress, pool } = this.d;
     const now = new Date(), words = pool();
-    $('days').textContent = String(streakDays(progress.log, now));
-    $('daysBox').classList.toggle('lit', practisedToday(progress.log, now));
-    if (this.tab === 'path') {
-      $('fortuneDay').textContent = fortuneOfDay(now);
-      const { due, fresh } = this.d.today();
-      const done = !due && !fresh;
-      // characters due to write: Today's writing reviews, one tap away
-      const toWrite = progress.dueCount('write', writableChars(this.d.pool(), progress.cards('words')));
-      const wd = $('writeDue') as HTMLButtonElement;
-      wd.hidden = toWrite === 0;
-      $('writeDueN').textContent = `${toWrite} ${toWrite === 1 ? 'character' : 'characters'} to write`;
-      $('homeStats').textContent = done
-        ? 'All done for today. Come back tomorrow, or take the next lesson below.'
-        : `${due} ${due === 1 ? 'review' : 'reviews'} due · ${fresh} new ${fresh === 1 ? 'word' : 'words'}`;
-      $('todayName').textContent = done ? 'Done' : practisedToday(progress.log, now) ? 'Keep going' : 'Start';
-      ($('todayBtn') as HTMLButtonElement).disabled = done;
-      this.pathView.render();
-    }
+    this.renderDays(now);
+    if (this.tab === 'path') { this.renderToday(now); this.pathView.render(); }
     if (this.tab === 'practice') {
       $('setLabel').textContent = this.wordSet.label();
       // the tiles count the chosen set
@@ -171,7 +205,7 @@ export class Shell {
           const chars = writableChars(set, progress.cards('words'));
           const due = progress.dueCount('write', chars);
           b.disabled = chars.length === 0;
-          meta.textContent = chars.length ? `${chars.length} characters${due ? ` · ${due} due` : ''}` : 'Meet some words first';
+          meta.textContent = chars.length ? `${chars.length} characters${due ? ` · ${due} due` : ''}` : progress.data.settings.practice ? 'None of this set met yet' : 'Meet some words first';
         }
       }
     }
@@ -201,6 +235,7 @@ export class Shell {
     this.bar.hidden = false;
     gsap.fromTo(this.bar, { y: 90, opacity: 0 }, { y: 0, opacity: 1, duration: this.d.reduceMotion ? 0.05 : 0.5, ease: 'back.out(1.6)' });
     this.open(tab, true);
+    if (isClear()) { this.settle(tab); return; }
     const back = this.from && this.from.isConnected && this.from.getClientRects().length ? this.from : null;
     this.from = null;
     if (back) {
@@ -214,6 +249,15 @@ export class Shell {
     $('title').textContent = 'Squish: pop bubbles to learn Chinese';
   }
 
+  /** The Clear look comes back to the page simply: it settles in, its bubbles filling out. */
+  private settle(tab: Tab): void {
+    this.from = null;
+    const quick = this.d.reduceMotion;
+    gsap.fromTo(this.el, { opacity: 0 }, { opacity: 1, duration: quick ? 0.05 : 0.3, ease: 'power2.out' });
+    if (!quick) gsap.fromTo(this.el.querySelectorAll(`#tab-${tab} .hero-orb, #tab-${tab} .card .mode`), { scale: 0.86 }, { scale: 1, duration: 0.8, stagger: 0.03, ease: 'elastic.out(1,.6)', clearProps: 'transform' });
+    $('title').textContent = 'Squish: pop bubbles to learn Chinese';
+  }
+
   /**
    * Leaves for a task: the tapped element's orb zooms up and a circle of its colour fills the
    * screen from it, the shell fades beneath; `then` runs once the screen is covered.
@@ -221,6 +265,7 @@ export class Shell {
   leave(from: HTMLElement | null, then: () => void): void {
     const orb = from?.querySelector<HTMLElement>('.mode') ?? from;
     this.from = orb;
+    if (isClear()) { this.fadeAway(orb, then); return; }
     const fill = zoomFill(orb, this.d.reduceMotion);
     gsap.to(this.bar, { y: 90, opacity: 0, duration: 0.25, ease: 'power2.in', onComplete: () => { this.bar.hidden = true; } });
     if (orb) gsap.to(orb, { scale: 1.5, duration: 0.35, ease: 'power2.in' });
@@ -233,7 +278,32 @@ export class Shell {
       fill();
     } });
   }
+
+  /**
+   * The Clear look leaves by fading, all but the bubble that was tapped: it holds its place until the
+   * game's own bubble, grown to the same size, takes over from it.
+   */
+  private fadeAway(orb: HTMLElement | null, then: () => void): void {
+    const quick = this.d.reduceMotion;
+    let twin: HTMLElement | null = null;
+    if (orb?.matches('.mode') && !quick) {
+      const r = orb.getBoundingClientRect();
+      twin = Object.assign(document.createElement('div'), { className: 'orb-twin' });
+      twin.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+      document.body.append(twin);
+    }
+    gsap.to(this.bar, { opacity: 0, duration: 0.15, onComplete: () => { this.bar.hidden = true; } });
+    gsap.to(this.el, { opacity: 0, duration: quick ? 0.05 : 0.2, ease: 'power1.out', onComplete: () => {
+      this.el.hidden = true;
+      gsap.set(this.el, { opacity: 1 });
+      document.body.classList.remove('at-home');
+      then();
+      if (twin) gsap.to(twin, { opacity: 0, duration: 0.18, delay: 0.03, onComplete: () => twin!.remove() });
+    } });
+  }
 }
+
+const isClear = (): boolean => document.body.classList.contains('style-clear');
 
 /**
  * The zoom-fill: a disc of the orb's colour grows from its centre to cover the screen, then

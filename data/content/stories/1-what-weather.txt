@@ -11,7 +11,7 @@ by Claude (Anthropic) for Squish, awaiting native review | CC0
 
 下午三点半，下雨了。 | At half past three in the afternoon, it starts to rain.
 雨很大，我没有车，也没有出租车。 | The rain is heavy, and I've no car and no taxi.
-我的衣服都是雨水了。 | My clothes are soaked through.
+我的衣服上都是雨水！ | My clothes are soaked through.
 
 晚上，天真冷，下雪了！ | In the evening it's really cold, and it snows!
 这是什么天气？ | What weather is this?

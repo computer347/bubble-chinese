@@ -13,6 +13,9 @@ export interface SentenceClip extends Clip { words: [number, number][] | null }
 export interface SentenceEntry { text: string; normal?: SentenceClip; slow?: SentenceClip }
 export type SentenceManifest = Record<string, SentenceEntry>;
 
+/** A clip's address. Its hash is part of it, so a new recording isn't mistaken for one kept offline. */
+export const clipUrl = (base: string, c: Clip): string => `${base}audio/${c.file}${c.hash ? `?v=${c.hash.slice(0, 8)}` : ''}`;
+
 /** Clips kept ready at once. Older ones are let go, so a long session doesn't pile up decoded audio. */
 export const KEEP_CLIPS = 24;
 
@@ -65,10 +68,11 @@ export class Voice {
     return slow ? e.slow : e.normal;
   }
 
-  private element(file: string): HTMLAudioElement {
+  private element(c: Clip): HTMLAudioElement {
+    const { file } = c;
     let el = touch(this.cache, file);
     if (!el) {
-      el = new Audio(`${this.base}audio/${file}`);
+      el = new Audio(clipUrl(this.base, c));
       el.preload = 'auto';
       this.cache.set(file, el);
       this.trim();
@@ -121,11 +125,12 @@ export class Voice {
     } catch { /* try again on the next gesture */ }
   }
 
-  private buffer(file: string): Promise<AudioBuffer> {
+  private buffer(c: Clip): Promise<AudioBuffer> {
+    const { file } = c;
     let p = touch(this.buffers, file);
     if (p) touch(this.decoded, file);
     if (!p) {
-      p = fetch(`${this.base}audio/${file}`)
+      p = fetch(clipUrl(this.base, c))
         .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
         .then(b => this.audio()!.decodeAudioData(b));
       p.catch(() => this.buffers.delete(file));
@@ -137,7 +142,7 @@ export class Voice {
 
   /** Starts fetching a word's clips so they play instantly when the slip appears. */
   preload(word: Word): void {
-    for (const slow of [false, true]) { const c = this.clip(word, slow); if (c) this.element(c.file); }
+    for (const slow of [false, true]) { const c = this.clip(word, slow); if (c) this.element(c); }
   }
 
   /** Fetches and decodes a word's clips ahead of time, so play() can start them at once. */
@@ -145,7 +150,7 @@ export class Voice {
     if (!this.audio()) return;
     for (const slow of [false, true]) {
       const c = this.clip(word, slow);
-      if (c && !this.decoded.has(c.file)) this.buffer(c.file).then(b => { if (this.buffers.has(c.file)) this.decoded.set(c.file, b); }).catch(() => {});
+      if (c && !this.decoded.has(c.file)) this.buffer(c).then(b => { if (this.buffers.has(c.file)) this.decoded.set(c.file, b); }).catch(() => {});
     }
   }
 
@@ -173,7 +178,7 @@ export class Voice {
     const ready = this.decoded.get(c.file);
     if (ready) { start(ready); return; }
     const late = new Promise<never>((_, reject) => setTimeout(() => reject(new Error('slow')), 1500));
-    Promise.race([this.buffer(c.file), late]).then(start, () => { if (token === this.playToken) { this.lastLatency = null; this.say(word, slow); } });
+    Promise.race([this.buffer(c), late]).then(start, () => { if (token === this.playToken) { this.lastLatency = null; this.say(word, slow); } });
   }
 
   say(word: Word, slow = false): void {
@@ -181,16 +186,19 @@ export class Voice {
     const c = this.clip(word, slow);
     this.stop();
     if (!c) { this.speech.speak(word.h, slow); return; }
-    const el = this.element(c.file);
+    const el = this.element(c);
     el.currentTime = 0;
     this.playing = el;
-    el.play().catch(() => this.speech.speak(word.h, slow));
+    // a clip cut off by stop() also rejects: only one that really can't play falls back to speech
+    const token = this.playToken;
+    el.play().catch(() => { if (token === this.playToken) this.speech.speak(word.h, slow); });
   }
 
   /** Plays a whole sentence; onWord(i) fires as each word starts, and onWord(null) at the end. */
   async saySentence(s: Sentence, slow = false, onWord?: (i: number | null) => void): Promise<void> {
     if (!this.enabled) { if (onWord) window.setTimeout(() => onWord(null), 0); return; }
     this.stop();
+    const token = this.playToken;
     // without a recording the device's voice reads it; the end is a guess from its length
     const fallback = () => {
       this.speech.speak(s.text, slow);
@@ -199,7 +207,8 @@ export class Voice {
     const c = this.sentenceClip(s, slow), ctx = c && this.audio();
     if (!c || !ctx) { fallback(); return; }
     try {
-      const buf = await this.buffer(c.file);
+      const buf = await this.buffer(c);
+      if (token !== this.playToken) return;        // stopped, or something else started, meanwhile
       const src = ctx.createBufferSource();
       src.buffer = buf; src.connect(ctx.destination); src.start();
       this.source = src;
@@ -208,7 +217,7 @@ export class Voice {
         this.timers.push(window.setTimeout(() => onWord(null), buf.duration * 1000));
       }
     } catch {
-      fallback();
+      if (token === this.playToken) fallback();
     }
   }
 

@@ -274,7 +274,9 @@ export class PlugMode implements Mode {
       for (const i of wrong) {
         const li = this.socketsEl.children[i] as HTMLElement;
         gsap.fromTo(li, { x: -8 }, { x: 0, duration: 0.5, ease: 'elastic.out(1,.3)' });
-        setTimeout(() => this.unplace(i), 300);
+        // unless a hint has put the right piece there meanwhile, or the sentence has changed
+        const piece = this.placed[i];
+        setTimeout(() => { if (this.item === it && this.placed[i] === piece) this.unplace(i); }, 300);
       }
       $('plugResult').textContent = 'Not quite: the pieces that don’t belong there hopped out.';
       return;

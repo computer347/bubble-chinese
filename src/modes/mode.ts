@@ -9,6 +9,7 @@ import type { Chips } from '../ui/chips';
 import type { Hud } from '../ui/hud';
 import type { Slip } from '../ui/slip';
 import type { Dictation } from '../ui/dictation';
+import type { Prompt } from '../ui/prompt';
 
 /** Score and streak for this visit, shared by every mode. */
 export interface Session { score: number; streak: number }
@@ -19,6 +20,8 @@ export interface ModeContext {
   bubble: Bubble;
   chips: Chips;
   hud: Hud;
+  /** The word being asked about: inside the bubble, or on the wall behind it. */
+  prompt: Prompt;
   slip: Slip;
   /** The typed-answer field, for layers answered by typing. */
   dictation: Dictation;

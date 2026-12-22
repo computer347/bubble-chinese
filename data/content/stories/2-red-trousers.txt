@@ -1,0 +1,21 @@
+story red-trousers | The red trousers | 红色的裤子 | 2 | buying
+by Claude (Anthropic) for Squish, awaiting native review | CC0
+
+妈妈想买一条新裤子。 | Mum wants to buy a new pair of trousers.
+她不喜欢上网买东西，因为网上的颜色有时不对。 | She doesn't like shopping online, because the colours there are sometimes wrong.
+所以星期天，我跟她一起去商场。 | So on Sunday I go to the shopping centre with her.
+
+妈妈看了黑色的、白色的和绿色的。 | Mum looks at black ones, white ones and green ones.
+她说：黑色的太长，白色的太贵，绿色的不好看。 | She says: the black ones are too long, the white ones too expensive, and the green ones don't look nice.
+我说：我们去喝咖啡，休息一会儿吧。 | I say: let's go for a coffee and rest for a while.
+
+咖啡店旁边有一个小饭馆。 | Next to the café there's a little restaurant.
+我们吃了鱼和肉，菜很不错。 | We have fish and meat, and the food is very good.
+妈妈去洗手，我在门口等她。 | Mum goes to wash her hands, and I wait for her at the door.
+我等了二十分钟！ | I wait for twenty minutes!
+
+妈妈来了，她的包比去的时候大了。 | Mum comes back, and her bag is bigger than when she went.
+我问：包里面是什么？ | I ask: what's in the bag?
+她说：一条红色的裤子！ | She says: a pair of red trousers!
+我问：为什么买红色的？ | I ask: why red ones?
+妈妈笑了：因为洗手间就在裤子店的旁边！ | Mum laughs: because the toilets are right next to the trouser shop!

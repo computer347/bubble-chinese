@@ -25,7 +25,8 @@ export function normalizePinyin(s: string): string {
     .replace(/[\s'’\-·.]/g, '');
 }
 
-const untoned = (s: string): string => [...s].map(c => Object.entries(TONES).find(([, m]) => m.includes(c))?.[0] ?? c).join('');
+/** Pinyin without its tone marks. */
+export const untoned = (s: string): string => [...s].map(c => Object.entries(TONES).find(([, m]) => m.includes(c))?.[0] ?? c).join('');
 
 /**
  * Checks a dictation answer. right: the pinyin as printed, or as it is spoken (nǐhǎo said níhǎo);
@@ -37,3 +38,18 @@ export function checkDictation(input: string, w: Word): 'right' | 'tones' | 'wro
   if (got === want || isSandhiOf(want, got)) return 'right';
   return untoned(got) === untoned(want) ? 'tones' : 'wrong';
 }
+
+/**
+ * Pinyin that may break between its syllables, with a hyphen at the break as Chinese books do it.
+ * The hyphens are soft: they show only where a line actually breaks.
+ */
+export const breakable = (s: string): string => {
+  const plain = untoned(s);
+  let out = '', at = 0;
+  for (const m of plain.matchAll(/(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[aeiouüv]+(?:(?:ng|n|r)(?![aeiouü]))?/gi)) {
+    if (m.index && m.index === at && /\p{L}/u.test(plain[m.index - 1])) out += '\u00AD';
+    out += s.slice(at, m.index) + s.slice(m.index, m.index + m[0].length);
+    at = m.index + m[0].length;
+  }
+  return out + s.slice(at);
+};

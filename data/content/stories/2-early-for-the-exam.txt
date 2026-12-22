@@ -1,0 +1,23 @@
+story early-for-the-exam | Early for the exam | 考试那天 | 2 | sport
+by Claude (Anthropic) for Squish, awaiting native review | CC0
+
+今天有考试，我准备得很好。 | There's an exam today, and I've prepared well.
+七点半，我就到了教室。 | I'm in the classroom by half past seven.
+笔和本子都在书包里，我没有忘。 | My pen and notebook are in my schoolbag. I haven't forgotten them.
+但是教室里一个人也没有。 | But there's nobody at all in the classroom.
+
+八点了，还是没有人来。 | It's eight o'clock, and still nobody comes.
+我给{李明=Lǐ Míng}打电话：你在哪儿？快要考试了！ | I call Li Ming: where are you? The exam's about to start!
+他说：我在踢足球。你也来吧！ | He says: I'm playing football. Come and join us!
+我说：别踢了！你忘了今天有考试吗？ | I say: stop playing! Have you forgotten there's an exam today?
+
+他笑了：今天是星期六！ | He laughs: today's Saturday!
+考试在星期一。 | The exam is on Monday.
+别看书了，跟我们一起运动吧！ | Stop studying and come and get some exercise with us!
+
+我跑得很慢，踢得也不好，但是非常有意思。 | I run slowly and don't play well either, but it's great fun.
+我累了，那天晚上睡得很好。 | I'm tired, and that night I sleep very well.
+
+星期一的题，我都懂。 | On Monday I understand all the questions.
+我考了第一名，{李明=Lǐ Míng}做错了十个题。 | I come first, and Li Ming gets ten questions wrong.
+他告诉我：下次，你教我学习，我教你踢球！ | He tells me: next time, you teach me to study and I'll teach you football!

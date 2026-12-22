@@ -63,7 +63,7 @@ export class Settings {
     // what each folded group is set to, in its header
     const put = (id: string, text: string) => { const e = document.getElementById(id); if (e) e.textContent = text; };
     put('gStudyV', `HSK ${s.maxLevel === 1 ? '1' : `1–${s.maxLevel}`} · ${s.newPerDay} new a day`);
-    put('gLookV', `${s.style === 'ink' ? 'Ink & lanterns' : 'Bubbles'} · ${s.appearance === 'light' ? 'Light' : s.appearance === 'dark' ? 'Dark' : 'Auto'}`);
+    put('gLookV', `${s.style === 'ink' ? 'Ink & lanterns' : 'Clear'} · ${s.appearance === 'light' ? 'Light' : s.appearance === 'dark' ? 'Dark' : 'Auto'}`);
     const on = document.getElementById('sound')?.getAttribute('aria-pressed') !== 'false';
     const slow = document.getElementById('slowToggle')?.getAttribute('aria-pressed') === 'true';
     put('gSoundV', on ? (slow ? 'On · slow voice' : 'On') : 'Off');

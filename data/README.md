@@ -11,6 +11,8 @@ Never edit the generated file by hand; CI fails if it is out of date (`npm run c
 | `vendor/hsk2025-syllabus.tsv`, `cedict` column | CC-CEDICT definitions, used only to derive measure words (the `mw` field). | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), © CC-CEDICT contributors, https://cc-cedict.org |
 | `vendor/hsk2025-levels-crosscheck.tsv` | An independent extraction of the same syllabus by [harukicoder/hsk30](https://github.com/harukicoder/hsk30), whose per-level counts reproduce the syllabus totals (300 / 500 / 1,000). Used only in tests to cross-check every level. | MIT |
 | `content/glosses-hsk1-2.tsv` | Short English glosses, written for this project. | Same as this repository |
+| `content/glosses-word-of-day.tsv` | Short English meanings for the words of the day (HSK 3), written for this project. The build fails if one is missing. | Same as this repository |
+| `content/path-hsk1.txt`, `content/path-hsk2.txt` | The path's lessons (dialogues, grammar cards, sentences to build and to say), written for this project; the format is at the top of each file. HSK 2 is a first draft. Both await review by a Chinese speaker. | Same as this repository |
 
 ## Example sentences
 

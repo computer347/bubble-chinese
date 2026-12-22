@@ -4,13 +4,13 @@ Pop soft, jiggly bubbles to learn Chinese.
 
 The app has four tabs under a floating tab bar. Path holds the fortune of the day, a Today bubble and the path of lessons; Practice has Words, Listen, Write (the characters of the words you know, from tracing to writing from memory) and Plug (sentences built from pieces shaped by their part of speech, a grammar stage at a time), and a word set to practise (whole topics, kinds of word, or single words); Read has the word of the day and graded stories (tap a word for its meaning, hold a sentence for its translation, pinyin as faint as you like; each story opens once the path has taught its words); You has your stats, then your words and the settings in groups that fold away. Today is one session for the day: reviews that are due come first, reading or listening, whichever has waited longest; then new words, up to a daily limit (10 by default); then it is done.
 
-The Path is a course alongside that: units follow the HSK topics, and each lesson teaches ten words with a culture note, a dialogue and sentences to build, ending in a checkpoint bubble. Every word popped in a lesson joins Today's reviews, and Today introduces new words in path order. Each finished lesson has a Write side lesson: watch a character's stroke order in a practice grid, then trace it (stroke data from Make Me a Hanzi, Arphic Public License, in `public/strokes/`).
+The Path is a course alongside that, through HSK 1 and then HSK 2 (a first draft, still to be checked by a Chinese speaker): units follow the HSK topics, and each lesson teaches about ten words, then puts them to use: a short grammar card, a dialogue you first follow without its English, sentences to build, and sentences to say in Chinese from their English (typed in characters or pinyin, tones optional), ending in a checkpoint bubble. Units open with a culture note. For complete beginners, "Sounds and tones" comes before lesson 1: the four tones, the letters that don't sound the way they look, and ten questions by ear. A lesson has three parts with a place to stop after each, and leaving one at any point keeps your place. If you know a unit already, "Test out" asks one question on each of its words and finishes the lessons you pass. Every word popped in a lesson joins Today's reviews, and Today introduces new words in path order. Each finished lesson has a Write side lesson: watch a character's stroke order in a practice grid, then trace it (stroke data from Make Me a Hanzi, Arphic Public License, in `public/strokes/`).
 
 Pick a mode from the carousel by popping its bubble. In Words, a bubble sits pinned in the middle of the screen with four answers on the edges. Pull it toward the right answer and stretch it until it bursts. Each bubble has layers: two soap films (meaning, then pinyin) around a coloured core (the characters). Popping the core sends it flying, spews a new colour scheme across the page and hands you a fortune slip with the word to learn.
 
 In Listen, the word is heard instead of read: pick its tones, then its meaning, then its characters from words that sound alike. Tap the bubble to hear it again; a wrong answer replays it slowly. Once you hear a word reliably, its core asks you to type the pinyin instead.
 
-Two looks, chosen in You: soap bubbles, or ink and lanterns (paper, brush calligraphy, paper lanterns), each light (dark text on a pale ground) or dark (light text on a deep ground), following the device until you choose. The bubble sizes itself to the space the answers leave on any screen.
+Two looks, chosen in You. Clear, the default: a plain page and black type, with all the colour in one soap bubble that carries the word inside it; answers are plain words, underlined as you pull the bubble to them, and a wrong one tells you what it does mean. Or ink and lanterns (paper, brush calligraphy, paper lanterns). Each is light (dark text on a pale ground) or dark (light text on a deep ground), following the device until you choose. The bubble sizes itself to the space the answers leave on any screen.
 
 Layers come in a random order. "Ask about" on the home screen picks which ones a bubble has: meaning, pinyin, characters, or any mix.
 
@@ -27,6 +27,7 @@ Useful URL flags:
 |---|---|
 | `?fps` | Shows a frame-rate meter, for checking the performance budget on real devices. |
 | `?dictation` | Every Listen bubble ends in dictation (normally only words whose listening has graduated). |
+| `?sw` | With `?e2e`: also installs the service worker, for testing offline use. |
 | `?e2e` | Test mode: fresh progress, a test handle on `window.__squish`, larger simulation steps for slow software rendering. |
 
 ## Check it
@@ -40,7 +41,7 @@ npm run check:content  # the generated word list matches its sources
 npm run check        # all of the above
 ```
 
-The end-to-end tests run WebGL in software (SwiftShader), so they are slow (about six minutes) but need no GPU. Locally you can point Playwright at an existing Chromium with `CHROMIUM_PATH=/path/to/chrome npm run e2e`.
+The end-to-end tests run WebGL in software (SwiftShader), so they are slow (about twelve minutes) but need no GPU. Locally you can point Playwright at an existing Chromium with `CHROMIUM_PATH=/path/to/chrome npm run e2e`.
 
 CI (`.github/workflows/ci.yml`) runs the same checks on every push and pull request, and deploys `main` to GitHub Pages once everything passes.
 
@@ -57,7 +58,7 @@ src/
   audio/       synthesised sound effects, voice clips, browser speech fallback
   game/        quizzes, scheduler, FSRS memory per skill, progress storage, and game.ts which wires it all
   ui/          answer chips, HUD, fortune slip, words drawer, home screen, fitting the bubble to the screen
-  theme/       the two looks: palettes, lantern materials, ink CSS
+  theme/       the two looks: palettes and materials, clear.css and ink.css
 tests/
   unit/        Vitest
   e2e/         Playwright
@@ -88,4 +89,5 @@ npm run audio:status -- --voice "Chinese (Mandarin)_News_Anchor"   # what's stil
 Sentences are recorded the same way, spoken naturally in one take. MiniMax also returns word-level timestamps, which highlight each word as the sentence plays. Tapping a word in a sentence plays that word's own clip. In sentences, only words with multi-reading characters are pinned; 一 and 不 are left to the voice because their tone depends on the next syllable.
 
 The script only renders clips that are missing or whose request changed (new word, new reading, other voice or speed), saves progress as it goes, and writes `data/audio-review.md`: a checklist of words containing characters with more than one reading, to listen to once. Commit `public/audio/`, `src/content/generated/audio.json` and the review list. Mainland China accounts: also set `MINIMAX_API_HOST=https://api.minimaxi.com`.
-- **Progress** is stored on the device in IndexedDB. Older progress (earlier versions of this app, or the original single-file version in localStorage) is migrated automatically.
+- **Offline**: the built app has a service worker (`src/sw.js`, filled in by `scripts/sw-plugin.mjs`), so it opens without a connection and can be installed. Sounds and stroke data are kept as they are used, or all at once from Backup and offline in You.
+- **Progress** is stored on the device in IndexedDB. Open tabs add to each other's progress, and progress that can't be read is never written over. Backup and offline in You saves it all to a file; restoring one adds to what is there. Older progress (earlier versions of this app, or the original single-file version in localStorage) is migrated automatically.

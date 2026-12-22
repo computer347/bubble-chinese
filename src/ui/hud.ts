@@ -9,6 +9,7 @@ export class Hud {
   private readonly total = $('total');
   private readonly askEl = $('ask');
   private readonly tipEl = $('tip');
+  private readonly sayEl = $('sayLine');
   private readonly pips = $('pips');
   private readonly layerTxt = $('layerTxt');
 
@@ -32,6 +33,9 @@ export class Hud {
     $('brandName').replaceChildren(`${l.en} `, zh);
     $('homeBtn').setAttribute('aria-label', label ? `${l.en}. Back to the home screen` : 'Squish, home screen');
   }
+
+  /** A line about the answer just tried; empty to take it away. */
+  say(text: string): void { this.sayEl.textContent = text; }
 
   tip(show: boolean): void { this.tipEl.style.display = show ? '' : 'none'; }
 

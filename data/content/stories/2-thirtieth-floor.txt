@@ -1,0 +1,21 @@
+story thirtieth-floor | The thirtieth floor | 三十楼 | 2 | trips
+by Claude (Anthropic) for Squish, awaiting native review | CC0
+
+{大卫=Dàwèi}出国旅游，坐了十个小时飞机。 | David is travelling abroad, and has spent ten hours on a plane.
+他头很疼，也很累。 | He has a bad headache, and he's tired.
+出了机场，他打车去酒店。 | Once out of the airport, he takes a taxi to the hotel.
+
+酒店的人说：您的房间在三十楼，上面非常漂亮。 | The man at the hotel says: your room is on the thirtieth floor. It's beautiful up there.
+{大卫=Dàwèi}说：太高了！下面还有房间吗？ | David says: that's too high! Are there any rooms lower down?
+那个人说：不好意思，没有了。 | The man says: I'm sorry, there are none left.
+
+{大卫=Dàwèi}上去了，但是他不看外面。 | David goes up, but he doesn't look outside.
+他吃了药，在床上睡了九个小时。 | He takes some medicine and sleeps in the bed for nine hours.
+
+早上他起来，听见有鸟在唱歌。 | In the morning he gets up and hears birds singing.
+昨天是阴天，今天天晴了。 | Yesterday was cloudy, but today it's sunny.
+他看了一下外面：路上的车比鸟还小！ | He takes a look outside: the cars on the road are smaller than the birds!
+
+他给妈妈打电话：我在三十楼，这里真有意思！ | He calls his mum: I'm on the thirtieth floor, and it's really fun here!
+妈妈问：你从小就不喜欢高楼，你忘了吗？ | Mum asks: you've never liked tall buildings, have you forgotten?
+他说：我记得，但是这个床太舒服了，我可能不下去了！ | He says: I remember, but this bed is so comfortable that I might never come down!

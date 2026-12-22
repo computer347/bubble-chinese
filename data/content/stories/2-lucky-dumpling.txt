@@ -1,0 +1,20 @@
+story lucky-dumpling | The lucky dumpling | 第一个饺子 | 2 | festive
+by Claude (Anthropic) for Squish, awaiting native review | CC0
+
+快要过年了，{王丽=Wáng Lì}坐火车回家。 | It's nearly New Year, and Wang Li is taking the train home.
+路上要八个小时，她有点儿累。 | The journey takes eight hours, and she's a bit tired.
+她给奶奶买了花，给爷爷买了手表。 | She has bought flowers for Grandma and a watch for Grandpa.
+
+奶奶在门口等她：外面冷，快进来！ | Grandma is waiting at the door: it's cold outside, come in quickly!
+家里人都在帮忙做饺子。 | Everyone in the family is helping to make dumplings.
+爸爸做得很快，妈妈做得很漂亮。 | Dad makes them fast, and Mum makes them beautifully.
+哥哥的女儿也想帮忙。 | Her brother's daughter wants to help too.
+她做的饺子比她的手还大！ | The dumpling she makes is bigger than her hand!
+
+爷爷说：我小时候，过年时能吃肉，大家就很快乐了。 | Grandpa says: when I was little, if we could eat meat at New Year, everyone was happy.
+奶奶说：第一个饺子给{王丽=Wáng Lì}！ | Grandma says: the first dumpling is for Wang Li!
+
+{王丽=Wáng Lì}吃了一口，笑了。 | Wang Li takes a bite and laughs.
+饺子里面有一块钱！ | There's a one-yuan coin in the dumpling!
+奶奶说：太好了，今年你会有很多好事情。 | Grandma says: wonderful, lots of good things will come your way this year.
+大家都说：过年好！ | Everyone says: Happy New Year!

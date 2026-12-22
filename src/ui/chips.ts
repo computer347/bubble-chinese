@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { EDGES, type Edge } from '../bubble/bubble';
+import { breakable, untoned } from '../game/pinyin';
 import type { Rect } from './fit';
 
 interface Chip { el: HTMLButtonElement; hot: number }
@@ -21,6 +22,9 @@ export class Chips {
   el(edge: Edge): HTMLButtonElement { return this.chips[edge].el; }
   private els(): HTMLButtonElement[] { return EDGES.map(e => this.chips[e].el); }
 
+  private away = 0;
+  private awayFrom: Edge | null = null;
+
   /** Lights one chip by how far the bubble is stretched toward it (0–1); the others go dark. */
   setHot(edge: Edge | null, h: number): void {
     for (const e of EDGES) {
@@ -30,6 +34,12 @@ export class Chips {
       c.el.style.setProperty('--hot', v.toFixed(3));
       c.el.classList.toggle('lit', v > 0.55);
     }
+    // the others step back while one is pulled to
+    const away = edge && h > 0.05 ? Math.min(1, h * 1.4) : 0;
+    if (Math.abs(away - this.away) < 0.02 && away) return;
+    if (away === this.away && edge === this.awayFrom) return;
+    this.away = away; this.awayFrom = edge;
+    for (const e of EDGES) this.chips[e].el.style.setProperty('--away', e === edge ? '0' : away.toFixed(2));
   }
 
   flash(edge: Edge, cls: string, ms: number): void {
@@ -41,15 +51,21 @@ export class Chips {
   /** The "no" shake on a wrong chip. */
   shake(edge: Edge): void {
     this.flash(edge, 'nope', 700);
+    // it stays marked as tried until the next question
+    this.chips[edge].el.classList.add('tried');
     gsap.fromTo(this.chips[edge].el, { '--dx': '0px' }, { keyframes: { '--dx': ['-12px', '12px', '-8px', '8px', '-3px', '0px'] }, duration: 0.45, ease: 'none' });
   }
 
   /** Puts four options on the edges in the given order (top, right, bottom, left) and returns the answer's edge. */
   set(options: readonly string[], answer: string, zh: boolean): Edge {
     let correct: Edge = 'top';
+    const shown = options.map(o => !zh && untoned(o) !== o ? breakable(o) : o);
+    // the longest piece that can't break, among the two answers at the sides, where there is least room
+    const longest = Math.max(...[shown[1], shown[3]].flatMap(o => zh ? [o.length] : o.split(/[\s\u00AD]/).map(w => w.length)));
     EDGES.forEach((edge, k) => {
       const el = this.chips[edge].el;
-      el.textContent = options[k];
+      el.replaceChildren(Object.assign(document.createElement('span'), { className: 'ans-t', textContent: shown[k] }));
+      el.style.setProperty('--w', String(longest));
       el.classList.toggle('zh', zh);
       if (zh) el.setAttribute('lang', 'zh-Hans'); else el.removeAttribute('lang');
       el.setAttribute('aria-label', `Answer: ${options[k]}`);
@@ -85,7 +101,7 @@ export class Chips {
   }
 
   in(): void {
-    this.els().forEach(el => el.classList.remove('off', 'hint', 'nope', 'yes', 'reveal'));
+    this.els().forEach(el => el.classList.remove('off', 'hint', 'nope', 'yes', 'reveal', 'tried'));
     gsap.fromTo(this.els(), { opacity: 0, '--in': 0.4 }, { opacity: 1, '--in': 1, duration: this.reduceMotion ? 0.15 : 0.55, stagger: 0.05, ease: 'back.out(2.2)' });
   }
 

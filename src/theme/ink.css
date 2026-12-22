@@ -124,3 +124,33 @@ body.style-ink :is(.tab-sub, .card-desc, .punit-topic, .home-note, .you-sub, .lp
 body.style-ink :is(.card-desc, .scard-meta, .punit-topic, .you-stat span, .levels-label, .wgroup-count){ font-size:max(1em, 13.5px); }
 body.style-ink :is(.brand, .home-title, .tab-title, .card-name, .yg-t, .punit-title, .lh, .sheet-title, .mode-name, .r-title, .plug-en, .fortune, .fortune-day){ letter-spacing:.03em; }
 body.style-ink :is(.scard-zh, .punit-zh, .r-title, .rpop-h, .wcard .h, .piece-zh, .wpick-h, .meet-h, .zhbig){ letter-spacing:.06em; }
+
+/* each tab carries its character large and faint behind it, like a page's running head */
+body.style-ink .tab{ position:relative; }
+body.style-ink .tab::before{
+  position:absolute; z-index:-1; top:-18px; right:-6px; pointer-events:none;
+  font-family:var(--brush); font-weight:400; font-size:clamp(170px,40vw,300px); line-height:1; color:var(--ui); opacity:.06;
+}
+body.style-ink #tab-path::before{ content:"路"; }
+body.style-ink #tab-practice::before{ content:"练"; }
+body.style-ink #tab-read::before{ content:"读"; }
+body.style-ink #tab-you::before{ content:"我"; }
+
+/* the title bar: a frosted strip, so what scrolls under it blurs away instead of running into the title */
+body.style-ink .topbar{
+  background:linear-gradient(180deg, color-mix(in srgb, var(--bg) 62%, transparent), color-mix(in srgb, var(--bg) 42%, transparent));
+  -webkit-backdrop-filter:blur(20px) saturate(170%); backdrop-filter:blur(20px) saturate(170%);
+  box-shadow:inset 0 -1px 0 color-mix(in srgb, var(--ui) 14%, transparent), 0 10px 24px -18px rgba(0,0,0,.45);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  body.style-ink .topbar{ background:color-mix(in srgb, var(--bg) 94%, transparent); }
+}
+body.style-ink .ygroup, body.style-ink .ygroup > summary{ border-radius:6px; }
+body.style-ink .yg-t{ font-family:var(--brush); font-weight:400; font-size:21px; }
+
+/* Today's lantern has its one word written on it */
+body.style-ink .hero{ display:grid; place-items:center; }
+body.style-ink .hero > *{ grid-area:1 / 1; }
+body.style-ink .hero-n, body.style-ink .hero-w{ display:none; }
+body.style-ink .hero .mode-name{ position:relative; color:#fff; }
+body.style-ink .sayline{ display:none; }

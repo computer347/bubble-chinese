@@ -39,7 +39,23 @@ export const LEVELS: readonly number[] = [...new Set(WORDS.map(w => w.level))].s
 export const glossParts = (e: string): string[] =>
   e.split(';').map(s => s.replace(/\(.*?\)/g, '').trim().toLowerCase()).filter(Boolean);
 
+/**
+ * Words whose meanings are too close to be told apart by a short gloss, though the glosses share no part:
+ * one is never offered as a wrong answer to another in its group.
+ */
+const CLOSE: readonly (readonly string[])[] = [
+  ['半', '一半'], ['边', '这边', '那边'], ['那边', '那里', '那儿'], ['这边', '这里', '这儿'], ['前', '前面'], ['下', '下面'], ['上', '上面'], ['后', '后面'],
+  ['左', '左边'], ['右', '右边'], ['从小', '小时候'], ['汉语', '中文'], ['汉字', '字'], ['名字', '姓名', '名'], ['出', '出去', '出门'], ['进', '进去', '进来'],
+  ['来', '过来'], ['去', '过去'], ['上课', '上学'], ['上网', '网上'], ['一点儿', '一些', '少', '些'], ['早', '早上', '上午'], ['号', '日'], ['票', '门票', '机票'],
+  ['那么', '那样'], ['这么', '这样'], ['请问', '不好意思', '对不起'], ['大学生', '学生', '中学生', '小学生'], ['家', '家人'], ['看', '看见'], ['听', '听见'],
+  ['时候', '一会儿', '时间'], ['中学', '高中'], ['学校', '小学', '中学'], ['饭店', '饭馆', '酒店'], ['店', '商店', '商场'], ['坐', '打车'], ['走', '走路', '出门'],
+  ['跑', '跑步'], ['睡', '睡觉'], ['病', '生病'], ['电话', '手机'], ['打电话', '叫'], ['哪', '哪个', '哪些'], ['这', '这个'], ['那', '那个'], ['介绍', '告诉'], ['事', '事情', '东西']
+];
+const close = (a: string, b: string): boolean => CLOSE.some(g => g.includes(a) && g.includes(b));
+
+/** Whether two words are too alike to be offered against each other. */
 export function overlaps(a: Word, b: Word): boolean {
+  if (a.h !== b.h && close(a.h, b.h)) return true;
   const pa = glossParts(a.e);
   return glossParts(b.e).some(x => pa.includes(x));
 }

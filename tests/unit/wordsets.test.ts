@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { TOPICS, kindGroups, setLabel, setWords } from '../../src/content/wordsets';
+import { TOPICS, topicGroups, kindGroups, setLabel, setWords } from '../../src/content/wordsets';
 import { QUIZ_WORDS } from '../../src/content/words';
 
 const hsk1 = QUIZ_WORDS.filter(w => w.level === 1);
@@ -7,7 +7,8 @@ const ids = (name: string) => TOPICS.find(t => t.title === name)!.words.map(w =>
 
 describe('word sets', () => {
   it('has a topic per path unit with its quizzed words, and kinds of word', () => {
-    expect(TOPICS.length).toBe(15);
+    expect(topicGroups(hsk1).length).toBe(15);
+    expect(topicGroups(QUIZ_WORDS).length).toBe(TOPICS.length);
     for (const t of TOPICS) for (const w of t.words) expect(w.quiz).not.toBe(false);
     const kinds = kindGroups(hsk1);
     expect(kinds.find(k => k.title === 'Numbers')!.words.map(w => w.h)).toContain('三');

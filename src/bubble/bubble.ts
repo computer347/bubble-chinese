@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { gsap } from 'gsap';
-import { PALETTES, PHYS, type Physics } from '../content/palettes';
+import { PHYS, type Physics } from '../content/palettes';
 import { SoftBody } from '../engine/softbody';
 import type { Sound } from '../audio/sound';
-import { filmMaterial, coreMaterial, applyCore, type FilmMaterial } from '../render/materials';
+import { applyCore, type FilmMaterial } from '../render/materials';
+import { clearFilm, filmPhase, type ClearFilm } from '../render/film';
 import type { BallView } from '../render/backdrop';
 import { R, type Stage } from '../stage/stage';
 import { rand } from '../game/random';
@@ -68,14 +69,17 @@ export class Bubble {
   private readonly geo = new THREE.BufferGeometry();
   private posAttr!: THREE.BufferAttribute;
   private nrmAttr!: THREE.BufferAttribute;
-  private coreMat = coreMaterial(PALETTES[0].mat);
-  /** The two looks' materials: [films, core] for bubbles and for lanterns, the lanterns' made on first use. */
-  private readonly looks: { bubble: [THREE.Material[], THREE.MeshPhysicalMaterial]; ink?: [THREE.Material[], THREE.MeshPhysicalMaterial] };
+  /** A lantern's glowing core; a soap bubble has none, its last layer is film like the others. */
+  private coreMat: THREE.MeshPhysicalMaterial | null = null;
+  /** The two looks' materials, [films, core]; the lanterns' are made on first use. */
+  private readonly looks: { clear: [ClearFilm[], ClearFilm]; ink?: [FilmMaterial[], THREE.MeshPhysicalMaterial] };
+  /** Soap films all the way in, rather than a lantern. */
+  private clear = true;
   /** Drawn this much shorter than wide; a lantern is squat. */
   private squash = 1;
-  private shards: readonly string[] = ['#ffffff', '#ffd6f5', '#c9f3ff', '#fff4c2'];
+  private shards: readonly string[] = [];
   private readonly fittings = new LanternFittings();
-  private baseEmissive = PALETTES[0].mat.emissive;
+  private baseEmissive = 0;
   private readonly body = new THREE.Group();
   private readonly films: Layer[];
   private readonly core: Layer;
@@ -89,7 +93,7 @@ export class Bubble {
   private get homeY(): number { return Number.isNaN(this.fit.y) ? this.stage.homeY : this.fit.y; }
 
   // centre of the body and the surface simulation
-  private readonly P: Physics = { ...PHYS.jelly };
+  private readonly P: Physics = { ...PHYS.film };
   private kMul = 1;
   private cMul = 1;
   private readonly C = new THREE.Vector3();
@@ -107,6 +111,8 @@ export class Bubble {
   private readonly grabTarget = { x: 0, y: 0, z: 0 };
 
   // popping the core
+  /** A popped soap bubble's last film, opening from where it was pulled. */
+  private readonly OPEN_DUR: number;
   private readonly POP_DUR: number;
   private popT = 0;
   private holeV = 0;
@@ -129,6 +135,7 @@ export class Bubble {
     this.sound = sound;
     this.opts = opts;
     this.rm = stage.reduceMotion ? 0.45 : 1;
+    this.OPEN_DUR = stage.reduceMotion ? 0.12 : 0.3;
     this.POP_DUR = stage.reduceMotion ? 0.8 : 1.45;
     stage.scene.add(this.body);
     const makeLayer = (mat: THREE.Material, film: boolean): Layer => {
@@ -137,10 +144,10 @@ export class Bubble {
       this.body.add(mesh);
       return { mesh, mat, film, sc: { v: 1 } };
     };
-    this.films = Array.from({ length: MAX_LAYERS - 1 }, (_, j) => makeLayer(filmMaterial(0.34 + (j % 2) * 0.07), true));
-    this.core = makeLayer(this.coreMat, false);
+    this.films = Array.from({ length: MAX_LAYERS - 1 }, () => makeLayer(clearFilm(), true));
+    this.core = makeLayer(clearFilm(), false);
     this.allLayers = [...this.films, this.core];
-    this.looks = { bubble: [this.films.map(f => f.mat), this.coreMat] };
+    this.looks = { clear: [this.films.map(f => f.mat as ClearFilm), this.core.mat as ClearFilm] };
     this.body.add(this.fittings.group);
     this.body.visible = false;
     this.setWobble(0.55);
@@ -180,10 +187,18 @@ export class Bubble {
 
   private relayout(animate: boolean): void {
     const m = this.stack.length;
-    const layerTarget = (p: number) => (m <= 1 ? 1 : 1 - p * Math.min(0.21, 0.42 / (m - 1)));
+    // a soap bubble gets smaller as its layers go; its inner layers sit close under the outer one
+    const outer = this.clear ? 1 - 0.07 * Math.max(0, 3 - m) : 1, gap = this.clear ? Math.min(0.09, 0.32 / Math.max(1, m - 1)) : Math.min(0.21, 0.42 / Math.max(1, m - 1));
+    const layerTarget = (p: number) => outer - p * gap;
     this.stack.forEach((L, p) => {
-      L.mesh.renderOrder = L.film ? 20 - p : 0;
+      // lines of inner films are drawn over the outer one; paper shades go over what they wrap
+      L.mesh.renderOrder = this.clear ? 10 + p : L.film ? 20 - p : 0;
       gsap.killTweensOf(L.sc);
+      if (this.clear) {
+        const full = (L.mat as ClearFilm).userData.full;
+        gsap.killTweensOf(full);
+        if (animate) gsap.to(full, { value: p ? 0 : 1, duration: 0.2, ease: 'power2.out' }); else full.value = p ? 0 : 1;
+      }
       const t = layerTarget(p);
       if (animate) gsap.to(L.sc, { v: t, duration: this.stage.reduceMotion ? 0.2 : 0.8, ease: 'elastic.out(1,.5)' });
       else L.sc.v = t;
@@ -295,7 +310,7 @@ export class Bubble {
       if (this.tension === 0) this.sound.hush(); else this.sound.squeak(this.tension);
     }
     this.opts.onTension(hotEdge, hot);
-    if (this.state !== 'popping') this.coreMat.emissiveIntensity = this.baseEmissive + this.tension * 0.6;
+    if (this.coreMat && this.state !== 'popping') this.coreMat.emissiveIntensity = this.baseEmissive + this.tension * 0.6;
   }
 
   endDrag(): void {
@@ -313,23 +328,40 @@ export class Bubble {
     this.impulse(this.frontVertex(), 18 * this.rm, 0.05);
   }
 
+  /** The wait before the next layer goes live; cancelled when the bubble is taken away. */
+  private filmTimer = 0;
+
   /** Pops the outer soap film. `next` runs once the next layer is ready, just before it goes live. */
   popFilm(vi: number, next: () => void): void {
     this.state = 'between';
     this.body.updateMatrixWorld(true);
     const outer = this.stack[0];
     const p = this.stage.toCanvas(this.vertexWorld(vi, outer, this._v));
-    this.stage.backdrop.burst(p.x, p.y, this.view.r, [...this.shards], 10, false);
     this.sound.pop(true);
     this.stack.shift();
     gsap.killTweensOf(outer.sc);
-    gsap.to(this.fade(outer), { value: 0, duration: 0.18, ease: 'power2.out', onComplete: () => { outer.mesh.visible = false; } });
-    gsap.to(outer.sc, { v: outer.sc.v * 1.25, duration: 0.18, ease: 'power2.out' });
+    if (this.clear) this.openHole(outer, vi);
+    else {
+      this.stage.backdrop.burst(p.x, p.y, this.view.r, [...this.shards], 10, false);
+      gsap.to(this.fade(outer), { value: 0, duration: 0.18, ease: 'power2.out', onComplete: () => { outer.mesh.visible = false; } });
+      gsap.to(outer.sc, { v: outer.sc.v * 1.25, duration: 0.18, ease: 'power2.out' });
+      this.stage.shake(0.35);
+    }
     this.relayout(true);
     this.impulse(vi, 30 * this.rm, 0.04);
-    this.stage.shake(0.35);
-    setTimeout(() => { next(); this.state = 'live'; }, this.stage.reduceMotion ? 150 : 420);
+    clearTimeout(this.filmTimer);
+    this.filmTimer = window.setTimeout(() => { next(); this.state = 'live'; }, this.stage.reduceMotion ? 150 : 420);
   }
+
+  /** A soap film pops: a hole opens where it was pulled and runs across it, its lip a fine dark line. */
+  private openHole(L: Layer, vi: number): void {
+    const { hole, holeAt } = (L.mat as ClearFilm).userData;
+    this.vertexWorld(vi, L, holeAt.value);
+    L.mesh.renderOrder = 30;
+    gsap.killTweensOf(hole);
+    gsap.fromTo(hole, { value: 0.02 }, { value: R * this.outerScaleOf(L) * 2.3, duration: this.OPEN_DUR, ease: 'power1.out', onComplete: () => { L.mesh.visible = false; hole.value = 0; } });
+  }
+  private outerScaleOf(L: Layer): number { return L.sc.v * this.bs.s * this.fit.s; }
 
   /** Wraps the bubble in one more film. False when it already has the most it can hold. */
   addLayer(): boolean {
@@ -338,6 +370,7 @@ export class Bubble {
     this.fade(film).value = 0;
     film.mesh.visible = true;
     film.sc.v = 1.3;
+    if (this.clear) { const h = (film.mat as ClearFilm).userData.hole; gsap.killTweensOf(h); h.value = 0; }
     this.stack.unshift(film);
     this.totalLayers++;
     this.relayout(true);
@@ -354,15 +387,22 @@ export class Bubble {
     this.state = 'popping'; this.popT = 0; this.holeV = vi;
     stage.canvas.style.cursor = 'default';
     gsap.killTweensOf(this.bs);
+    if (this.clear) {
+      this.body.updateMatrixWorld(true);
+      this.sound.pop(false);
+      this.openHole(this.core, vi);
+      this.stack = [];
+      return;
+    }
     this.spin.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(5);
     this.impulse(vi, 50 * this.rm, 0.012);
     const palIdx = stage.palIdx;
     this.pendingPal = stage.otherPalette();
     stage.backdrop.floodColor = stage.palettes[this.pendingPal].bg;
-    this.coreMat.emissiveIntensity = this.baseEmissive;
+    this.coreMat!.emissiveIntensity = this.baseEmissive;
     this.body.updateMatrixWorld(true);
     const p = stage.toCanvas(this.vertexWorld(vi, this.core, this._v));
-    stage.backdrop.burst(p.x, p.y, this.view.r, [stage.palettes[palIdx].mat.color], 9, true);
+    stage.backdrop.burst(p.x, p.y, this.view.r, [stage.palettes[palIdx].mat!.color], 9, true);
     stage.backdrop.blast(p.x, p.y);
     stage.shake(1);
     this.sound.pop(false); this.sound.deflate(this.POP_DUR);
@@ -384,6 +424,13 @@ export class Bubble {
     const { stage, spin, body } = this;
     const backdrop = stage.backdrop;
     this.popT += dt;
+    if (this.clear) {
+      if (this.popT < this.OPEN_DUR + 0.08) return;
+      this.body.visible = false;
+      this.state = 'hidden';
+      this.handler?.popped();
+      return;
+    }
     const u = Math.min(this.popT / this.POP_DUR, 1);
     this.bs.s = Math.max(0.03, 1 - u * u * 0.97);
     body.updateMatrixWorld(true);
@@ -407,18 +454,22 @@ export class Bubble {
 
   /* ---------- a new bubble ---------- */
 
+  private origin: { x: number; y: number; r: number; at: number } | null = null;
+  /** The next bubble comes out of a round button on the page (its circle, in CSS pixels). */
+  comeFrom(c: { x: number; y: number; r: number } | null): void { this.origin = c && { ...c, at: performance.now() }; }
+
   /** Inflates a new bubble with `films` soap films around the core, in the stage's current palette. */
   spawn(films = 2): void {
     const { stage } = this;
     const pal = stage.palettes[stage.palIdx];
-    applyCore(this.coreMat, pal.mat);
-    this.baseEmissive = pal.mat.emissive;
+    if (this.coreMat && pal.mat) { applyCore(this.coreMat, pal.mat); this.baseEmissive = pal.mat.emissive; }
     Object.assign(this.P, PHYS[pal.kind]);
     this.soft.reset();
     this.allLayers.forEach(L => {
       L.mesh.visible = false;
       gsap.killTweensOf(L.sc);
-      if (L.film) { gsap.killTweensOf(this.fade(L)); this.fade(L).value = 1; }
+      if (L.film || this.clear) { gsap.killTweensOf(this.fade(L)); this.fade(L).value = 1; }
+      if (this.clear) { const h = (L.mat as ClearFilm).userData.hole; gsap.killTweensOf(h); h.value = 0; }
     });
     this.stack = [...this.films.slice(0, films), this.core];
     this.stack.forEach(L => { L.mesh.visible = true; });
@@ -427,7 +478,16 @@ export class Bubble {
     this.body.quaternion.identity(); this.body.visible = true;
     this.C.set(0, this.homeY - stage.visH * 0.25, 0); this.Vc.set(0, 3.5, 0);
     this.bs.s = 0.02; this.state = 'intro';
-    gsap.to(this.bs, { s: 1, duration: stage.reduceMotion ? 0.3 : 1.2, ease: 'elastic.out(1,.42)', onComplete: () => { this.state = 'live'; } });
+    const from = this.origin;
+    this.origin = null;
+    if (from && performance.now() - from.at < 1200) {
+      // grown out of a bubble on the page: it starts there, at that size, and drifts to its place
+      const k = stage.visH / window.innerHeight;
+      this.C.set((from.x - window.innerWidth / 2) * k, (window.innerHeight / 2 - from.y) * k, 0); this.Vc.set(0, 0, 0);
+      this.bs.s = Math.max(0.05, from.r * k / (R * this.fit.s));
+    }
+    const gentle = this.clear || !!from;
+    gsap.to(this.bs, { s: 1, duration: stage.reduceMotion ? 0.3 : gentle ? 0.8 : 1.2, ease: gentle ? 'elastic.out(1,.6)' : 'elastic.out(1,.42)', onComplete: () => { this.state = 'live'; } });
     this.sound.inflate();
     this.wake();
   }
@@ -435,17 +495,18 @@ export class Bubble {
   /** Switches between soap bubbles and paper lanterns: materials, shape, fittings and pop scraps. */
   setTheme(theme: Theme): void {
     const ink = theme.id === 'ink';
+    this.clear = !ink;
     if (ink && !this.looks.ink) this.looks.ink = [this.films.map((_, j) => paperFilm(0.34 + (j % 2) * 0.07)), lanternCore()];
-    const [films, core] = ink ? this.looks.ink! : this.looks.bubble;
+    const [films, core] = ink ? this.looks.ink! : this.looks.clear;
     this.films.forEach((L, j) => {
       const fade = this.fade(L).value;
       L.mat = films[j]; L.mesh.material = films[j];
       this.fade(L).value = fade;
     });
-    this.coreMat = core; this.core.mat = core; this.core.mesh.material = core;
+    this.core.mat = core; this.core.mesh.material = core;
+    this.coreMat = ink ? this.looks.ink![1] : null;
     const pal = this.stage.palettes[this.stage.palIdx];
-    applyCore(core, pal.mat);
-    this.baseEmissive = pal.mat.emissive;
+    if (this.coreMat && pal.mat) { applyCore(this.coreMat, pal.mat); this.baseEmissive = pal.mat.emissive; }
     this.squash = theme.squash;
     this.shards = theme.shards;
     this.fittings.group.visible = ink;
@@ -483,6 +544,7 @@ export class Bubble {
   /** Takes the bubble off the stage at once, without popping it. */
   hide(): void {
     this.endDrag();
+    clearTimeout(this.filmTimer);
     gsap.killTweensOf(this.bs);
     this.state = 'hidden';
     this.body.visible = false;
@@ -565,8 +627,32 @@ export class Bubble {
 
   /* ---------- per frame ---------- */
 
+  private flow = 0;
+
+  /**
+   * Where a word written inside the bubble sits: the middle of the skin as it is now, how much it is
+   * stretched across and down, and the radius, in CSS pixels. Null when there is no bubble.
+   */
+  inside(): { x: number; y: number; sx: number; sy: number; r: number } | null {
+    if (!this.body.visible) return null;
+    const { positions: p, n, rest } = this.soft;
+    let mx = 0, my = 0, xx = 0, yy = 0, rr = 0;
+    for (let i = 0; i < n; i++) { const x = p[i * 3], y = p[i * 3 + 1]; mx += x; my += y; xx += x * x; yy += y * y; rr += rest[i * 3] ** 2; }
+    mx /= n; my /= n;
+    const s0 = Math.sqrt(rr / n), L = this.stack[0] ?? this.core, s = this.outerScaleOf(L);
+    this._p.set(this.C.x + mx * s, this.C.y + my * s, this.C.z).project(this.stage.camera);
+    return {
+      x: (this._p.x * 0.5 + 0.5) * window.innerWidth, y: (0.5 - this._p.y * 0.5) * window.innerHeight,
+      sx: Math.sqrt(Math.max(0, xx / n - mx * mx)) / s0, sy: Math.sqrt(Math.max(0, yy / n - my * my)) / s0,
+      r: R * s * this.stage.pixelsPerUnit(this.C.z) / this.stage.backdrop.cdpr
+    };
+  }
+
   /** Advances the bubble by dt and returns where it is on screen. */
   update(dt: number): BallView {
+    // the film's colours flow slowly, and faster as it is pulled
+    if (!this.stage.reduceMotion) this.flow += dt * 0.035;
+    filmPhase.value = 0.2 + this.flow + this.tension * 0.42;
     // off stage (home screen, fortune slip): nothing to simulate
     if (this.state === 'hidden') { this.opts.onTension(null, 0); return this.project(); }
     if (this.state === 'popping') this.updatePop(dt);

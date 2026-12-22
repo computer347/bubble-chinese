@@ -28,12 +28,15 @@ export interface FitOptions {
   gap?: number;
   /** How far the resting bubble bobs up and down, in pixels; the whole range must stay clear. */
   bob?: number;
+  /** How much smaller a radius is accepted to stay near the designed height: pixels of radius per pixel moved. */
+  stay?: number;
 }
 
 /**
  * Where to put the bubble so it is as large as possible (up to its designed size) without
  * covering anything or leaving the screen: tries every height, keeps the one with the largest
- * radius, and among near-equal ones the closest to the designed height.
+ * radius, and among near-equal ones the closest to the designed height. With `stay`, a height far
+ * from the designed one must earn it with a radius that much larger.
  */
 export function fitBubble(o: FitOptions): { y: number; r: number } {
   const wobble = o.wobble ?? 1.1, gap = o.gap ?? 8;
@@ -58,11 +61,13 @@ export function fitBubble(o: FitOptions): { y: number; r: number } {
   // the bobbing centre sweeps y ± bob: the smallest room anywhere on that sweep is what counts
   const bob = o.bob ?? 0;
   const roomAt = bob ? (y: number) => Math.min(radiusAt(y - bob), radiusAt(y), radiusAt(y + bob)) : radiusAt;
+  const worth = (y: number, r: number) => r - (o.stay ?? 0) * Math.abs(y - o.prefY);
   let best = { y: o.prefY, r: roomAt(o.prefY) };
   for (let y = 0; y <= o.H; y += 2) {
     const r = roomAt(y);
     // a clearly larger fit wins; a near-equal one wins only if it is closer to the designed height
-    if (r > best.r + 1 || (r > best.r - 1 && Math.abs(y - o.prefY) < Math.abs(best.y - o.prefY))) best = { y, r };
+    const d = worth(y, r) - worth(best.y, best.r);
+    if (d > 1 || (d > -1 && Math.abs(y - o.prefY) < Math.abs(best.y - o.prefY))) best = { y, r };
   }
   return best;
 }

@@ -25,6 +25,12 @@ function resultChip(text: string, at: { x: number; y: number } | null, reduceMot
   gsap.to(chip, { y: -70, opacity: 0, duration: reduceMotion ? 0.3 : 0.9, delay: reduceMotion ? 0.3 : 0.55, ease: 'power2.in', onComplete: () => chip.remove() });
 }
 
+/** What a wrongly chosen answer means, so the miss teaches something: "杯子 bēizi is cup". Empty when it isn't a word of its own. */
+export function whatItIs(q: Question, chosen: string, words: readonly Word[]): string {
+  const w = q.chipZh ? words.find(x => x.h === chosen) : q.type === 0 || q.type === 4 ? words.find(x => x.e === chosen) : undefined;
+  return !w ? '' : q.chipZh ? `${w.h} ${w.p} is “${w.e}”` : `“${w.e}” is ${w.h} ${w.p}`;
+}
+
 /** One bubble to play: a word, and the skill it trains. */
 export interface NextBubble { word: Word; skill: Skill }
 
@@ -87,10 +93,15 @@ export abstract class LayeredMode implements Mode {
   protected onForgot(q: Question): void { if (q.type !== 0 && this.word) this.ctx.voice.say(this.word); }
   /** The bubble was tapped or poked with Space. */
   protected onPoke(): void {}
+  /** The core of a word popped (its review, if any, is recorded). */
+  protected onPopped(_w: Word): void {}
   /** The name shown at the top centre while playing, if any. */
   protected label(): { en: string; zh: string; py: string } | null { return null; }
-  /** The page title while this word is up (read by screen readers). */
-  protected title(w: Word): string { return `Squish: ${w.e}`; }
+  /** The page title while playing (read by screen readers, so it never gives the answer away). */
+  protected title(): string { return `Squish: ${this.label()?.en ?? 'pop the bubble'}`; }
+
+  /** The short wait before the next bubble when there is no slip. */
+  private spawnTimer = 0;
 
   private get active(): boolean { return this.ctx.bubble.handler?.reach === this.reach; }
   private readonly reach = (edge: Edge, vi: number) => this.judge(edge, vi);
@@ -104,11 +115,16 @@ export abstract class LayeredMode implements Mode {
     this.ctx.bubble.handler = { reach: this.reach, popped: () => this.showSlip(), poked: () => this.onPoke() };
     this.ctx.hud.modeLabel(this.label());
     this.ctx.chips.measure();
+    // the arrow keys, F and Space work on the stage
+    this.focusStage();
     this.spawn();
   }
 
+  private focusStage(): void { this.ctx.stage.canvas.focus({ preventScroll: true }); }
+
   stop(): void {
-    const { bubble, chips, slip, stage, voice } = this.ctx;
+    const { bubble, chips, slip, prompt, voice } = this.ctx;
+    clearTimeout(this.spawnTimer);
     bubble.hide();
     bubble.handler = null;
     this.upcoming = undefined;
@@ -117,7 +133,7 @@ export abstract class LayeredMode implements Mode {
     chips.out();
     this.ctx.dictation.hide();
     this.ctx.hud.modeLabel(null);
-    stage.backdrop.setWord('', false);
+    prompt.set('', false);
   }
 
   key(e: KeyboardEvent): void {
@@ -130,7 +146,7 @@ export abstract class LayeredMode implements Mode {
   }
 
   private setQuestion(fresh: boolean): void {
-    const { chips, hud, stage, dictation, bubble } = this.ctx;
+    const { chips, hud, prompt, dictation, bubble } = this.ctx;
     const q = this.questions[0];
     if (!q.typed) {
       this.correctEdge = chips.set(placeOptions(q.choices, q.answer, this.lastEdge), q.answer, q.chipZh);
@@ -138,9 +154,17 @@ export abstract class LayeredMode implements Mode {
     }
     hud.ask(q.retest ? `Once more: ${q.ask.charAt(0).toLowerCase()}${q.ask.slice(1)}` : q.ask);
     this.renderPips();
-    if (fresh) stage.backdrop.setWord(q.prompt, q.zh); else stage.backdrop.kick();
-    if (q.typed) dictation.show(); else { dictation.hide(); chips.in(); }
+    if (!fresh) prompt.kick();
+    else if (q.prompt) prompt.set(q.prompt, q.zh);
+    else prompt.heard();
+    if (q.typed) dictation.show();
+    else {
+      // hiding the typed field drops the focus it had
+      if (dictation.shown) { dictation.hide(); this.focusStage(); }
+      chips.in();
+    }
     this.ctx.fit(fresh && bubble.state === 'hidden');
+    hud.say('');
     this.wrongThisLayer = 0;
     this.onLayer(q, fresh);
   }
@@ -159,7 +183,7 @@ export abstract class LayeredMode implements Mode {
     this.setQuestion(true);
     hud.tip(this.firstBubble);
     this.firstBubble = false;
-    $('title').textContent = this.title(word);
+    $('title').textContent = this.title();
   }
 
   private judge(edge: Edge, vi: number): void {
@@ -190,6 +214,7 @@ export abstract class LayeredMode implements Mode {
     if (edge) {
       chips.shake(edge);
       if (this.wrongThisLayer >= 2) chips.el(this.correctEdge).classList.add('hint');
+      this.ctx.hud.say(whatItIs(q, chips.el(edge).textContent ?? '', this.ctx.pool()));
     }
     this.bubbleWrong++;
     this.ctx.updateHud();
@@ -197,13 +222,14 @@ export abstract class LayeredMode implements Mode {
   }
 
   private right(vi: number, edge: Edge | null): void {
-    const { bubble, chips, sound, session, progress } = this.ctx;
+    const { bubble, chips, hud, sound, session, progress } = this.ctx;
     const q = this.questions[0];
     const first = this.wrongThisLayer === 0;
     if (first) { session.streak++; progress.recordStreak(session.streak); }
     const pts = first ? 10 + Math.min(session.streak, 10) * 4 : 3;
     session.score += pts; this.bubblePts += pts;
     sound.chime(first ? session.streak : 0);
+    hud.say('');
     if (edge) {
       chips.flash(edge, 'yes', 450);
       chips.el(this.correctEdge).classList.remove('hint');
@@ -231,6 +257,7 @@ export abstract class LayeredMode implements Mode {
     hud.ask('Popped!');
     this.renderPips();
     if (this.word && this.records) this.lastDue = progress.review(this.current, this.word.id, gradeBubble({ wrong: this.bubbleWrong, forgot: this.forgotUsed })).due;
+    if (this.word) this.onPopped(this.word);
     this.upcoming = this.choose();
     this.ctx.updateHud();
   }
@@ -263,10 +290,11 @@ export abstract class LayeredMode implements Mode {
   private showSlip(): void {
     const { slip, progress, session } = this.ctx;
     if (!this.word) return;
+    this.ctx.prompt.set('', false);
     if (!this.slipAfter) {
       // no slip inside a lesson: a small result chip rises from where the core popped instead
       resultChip(this.cleanRun ? `Clean · +${this.bubblePts}` : `+${this.bubblePts}`, this.popAt, this.ctx.stage.reduceMotion);
-      setTimeout(() => this.spawn(), this.ctx.stage.reduceMotion ? 50 : 250);
+      this.spawnTimer = window.setTimeout(() => this.spawn(), this.ctx.stage.reduceMotion ? 50 : 250);
       return;
     }
     const next = dueLabel({ due: this.lastDue }, new Date()).replace('due now', 'right away');

@@ -1,7 +1,7 @@
 // Splitting Chinese sentences into syllabus words, and reading them correctly in context.
 // Shared by scripts/import-tatoeba.mjs and scripts/build-content.mjs; unit-tested.
 
-export const PUNCT = new Set(['。', '？', '！', '，']);
+export const PUNCT = new Set(['。', '？', '！', '，', '、']);
 const HANZI = /[\u3400-\u9fff]/;
 
 /**

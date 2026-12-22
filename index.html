@@ -6,8 +6,11 @@
 <title>Squish — pop your way to Chinese</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+SC:wght@300..800&family=Noto+Serif+SC:wght@500;600;700&family=Ma+Shan+Zheng&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300..800&family=Noto+Sans+SC:wght@200..800&family=Noto+Serif+SC:wght@500;600;700&family=Ma+Shan+Zheng&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🫧</text></svg>">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
 <meta name="description" content="Pop soft, jiggly bubbles to learn Chinese.">
 </head>
 <body>
@@ -29,17 +32,19 @@
     <div class="pips" id="pips" aria-hidden="true"><small id="layerTxt">Layer 1 of 3</small></div>
     <p class="ask" id="ask" aria-live="polite">What does it mean?</p>
     <button type="button" class="forgot" id="forgot" title="Shows the answer and adds a layer, so the question comes back before the core (shortcut: F)">I forgot <small>+1 layer</small></button>
+    <p class="sayline" id="sayLine" role="status"></p>
     <p class="tip" id="tip">Pull the bubble to the right answer and stretch it until it pops. Stuck? “I forgot” shows the answer and wraps the bubble in an extra layer to practise it again.</p>
   </div>
 </div>
 
 <main class="shell" id="home" hidden>
+  <p class="save-note" id="saveNote" role="status" hidden></p>
   <section class="tab" id="tab-path" data-tab="path" aria-labelledby="homeTitle">
     <p class="fortune-day" id="fortuneDay"></p>
     <div class="today">
       <h2 class="home-title" id="homeTitle">Today</h2>
       <p class="home-stats" id="homeStats"></p>
-      <button type="button" class="hero" data-mode="today" id="todayBtn"><span class="mode m-today hero-orb"><span class="mode-name" id="todayName">Start</span></span></button>
+      <button type="button" class="hero" data-mode="today" id="todayBtn"><span class="mode m-today hero-orb" aria-hidden="true"><span class="hero-n" id="todayCount"></span><span class="hero-w" id="todayWhat"></span></span><span class="mode-name" id="todayName">Start</span></button>
       <button type="button" class="duechip" id="writeDue" hidden><span class="mode mini m-write" aria-hidden="true"><span class="orb-glyph" lang="zh-Hans">写</span></span><span id="writeDueN"></span></button>
     </div>
     <h2 class="tab-title">The path</h2>
@@ -111,7 +116,7 @@
       <div class="yg-body">
       <div class="levels styles" role="radiogroup" aria-label="Style">
         <span class="levels-label">Style</span>
-        <button type="button" role="radio" data-style="bubble" aria-checked="true">Bubbles</button>
+        <button type="button" role="radio" data-style="bubble" aria-checked="true">Clear</button>
         <button type="button" role="radio" data-style="ink" aria-checked="false">Ink &amp; lanterns</button>
       </div>
       <div class="levels looks" role="radiogroup" aria-label="Light or dark">
@@ -133,10 +138,29 @@
       </div>
       </div>
     </details>
+    <details class="ygroup menu-sec" id="gKeep">
+      <summary><span class="yg-t">Backup and offline</span><i class="yg-c" aria-hidden="true"></i></summary>
+      <div class="yg-body">
+        <p class="you-sub">Your progress is kept only in this browser. A backup file lets you move it to another device, or get it back. Restoring adds to what is here; nothing is lost.</p>
+        <div class="levels">
+          <button type="button" class="pill" id="backupSave">Save a backup</button>
+          <button type="button" class="pill" id="backupRestore">Restore from a file</button>
+        </div>
+        <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+        <p class="you-sub" id="backupNote" role="status"></p>
+        <p class="you-sub">Squish opens without a connection once you have visited it, and keeps the sounds you have heard. Download the rest to have them all.</p>
+        <div class="levels">
+          <button type="button" class="pill" id="offlineGet"></button>
+          <button type="button" class="pill" id="installApp" hidden>Install the app</button>
+        </div>
+        <p class="you-sub" id="offlineNote" role="status"></p>
+        <p class="you-sub">On an iPhone or iPad, install it from Safari with Share, then Add to Home Screen.</p>
+      </div>
+    </details>
     <details class="ygroup" id="gAbout">
       <summary><span class="yg-t">About and credits</span><i class="yg-c" aria-hidden="true"></i></summary>
       <div class="yg-body">
-    <p class="home-note">Levels follow the 2025 HSK syllabus, in force since July 2026. Word of the day comes from the level above yours, with meanings from CC-CEDICT. Stroke order drawn with Hanzi Writer (MIT); stroke data from Make Me a Hanzi, derived from Arphic fonts, under the Arphic Public License. Stories written for Squish, awaiting a native speaker's review (CC0). Example sentences from Tatoeba (CC BY 2.0 FR); voice by MiniMax.</p>
+    <p class="home-note">Levels follow the 2025 HSK syllabus, in force since July 2026. Word of the day comes from HSK 3. Stroke order drawn with Hanzi Writer (MIT); stroke data from Make Me a Hanzi, derived from Arphic fonts, under the Arphic Public License. Stories written for Squish, awaiting a native speaker's review (CC0). Example sentences from Tatoeba (CC BY 2.0 FR); voice by MiniMax.</p>
       </div>
     </details>
   </section>

@@ -15,10 +15,12 @@ const WOTD_OUT = join(root, 'src/content/generated/word-of-day.json');
 const SENTENCE_FILE = 'data/content/sentences.tsv';
 const TATOEBA_FILE = 'data/content/sentences-tatoeba.tsv';
 export const ROLES = ['S', 'T', 'P', 'A', 'V', 'O', 'X'];
-const PUNCT = new Set(['。', '？', '！', '，']);
+const PUNCT = new Set(['。', '？', '！', '，', '、']);
 /** Levels that have hand-written glosses and are shipped in the app. */
 const LEVELS = [1, 2];
 const GLOSS_FILES = ['data/content/glosses-hsk1-2.tsv'];
+/** Hand-written meanings for the words of the day: CC-CEDICT's first sense is often a rare one. */
+const WOTD_GLOSS_FILE = 'data/content/glosses-word-of-day.tsv';
 
 const POS = { 名: 'n', 动: 'v', 形: 'adj', 副: 'adv', 代: 'pron', 量: 'mw', 数: 'num', 连: 'conj', 介: 'prep', 助: 'part', 叹: 'interj', 后缀: 'suffix', 前缀: 'prefix', 数量: 'numMw', 拟声: 'onom' };
 /** Grammar words are taught in sentences (Plug mode), not by "what does it mean?". */
@@ -27,9 +29,9 @@ const NOT_QUIZZED = new Set(['part', 'suffix', 'prefix']);
 // accepts Windows (CRLF) line endings too, in case git converted the files on checkout
 const tsv = file => readFileSync(join(root, file), 'utf8').split(/\r?\n/).filter(l => l && !l.startsWith('#'));
 
-function readGlosses() {
+function readGlosses(files = GLOSS_FILES) {
   const map = new Map();
-  for (const f of GLOSS_FILES) {
+  for (const f of files) {
     for (const line of tsv(f)) {
       const [key, gloss] = line.split('\t');
       if (!gloss) throw new Error(`${f}: no gloss for "${key}"`);
@@ -144,22 +146,12 @@ export function buildSentences(words) {
 }
 
 /**
- * Words of the day: syllabus words above the shipped levels, with a short meaning from their
- * CC-CEDICT definition (the first sense, without classifiers or cross-references). A small daily
- * look beyond what the app teaches; a fetched source can replace this list later.
+ * Words of the day: syllabus words above the shipped levels, each with a hand-written meaning.
+ * A small daily look beyond what the app teaches; a fetched source can replace this list later.
  */
-export function shortGloss(def) {
-  const sense = def.split('/').map(s => s.replace(/\(bound form\)\s*/g, '').replace(/CL:\S+/g, '').trim())
-    .find(s => s && !/^(variant of|see |used in |old variant|surname )/i.test(s));
-  if (!sense) return '';
-  const parts = sense.split(';').map(s => s.trim()).filter(Boolean);
-  let out = parts[0];
-  if (parts[1] && (out + '; ' + parts[1]).length <= 32) out += '; ' + parts[1];
-  return out.length > 40 ? out.slice(0, 39).replace(/\s+\S*$/, '') + '…' : out;
-}
-
 export function buildWordOfDay(words) {
   const known = new Set(words.map(w => w.h));
+  const glosses = readGlosses([WOTD_GLOSS_FILE]);
   const [header, ...rows] = tsv('data/vendor/hsk2025-syllabus.tsv');
   const cols = header.split('\t');
   const out = [], seen = new Set();
@@ -169,18 +161,36 @@ export function buildWordOfDay(words) {
     if (LEVELS.includes(level)) continue;
     const h = r.word.replace(/\d/g, '');
     if (known.has(h) || seen.has(h)) continue;
-    const e = shortGloss(r.cedict ?? '');
-    if (!e) continue;
+    const e = glosses.get(h);
+    if (!e) throw new Error(`No meaning for the word of the day ${h} (${r.pinyin}). Add it to ${WOTD_GLOSS_FILE}.`);
     seen.add(h);
     out.push({ h, p: r.pinyin.split('/')[0], pn: r.numbered.split('/')[0], e, level });
   }
+  const unused = [...glosses.keys()].filter(h => !seen.has(h));
+  if (unused.length) throw new Error(`${WOTD_GLOSS_FILE}: not words of the day: ${unused.join(', ')}`);
   return { list: out, json: '[\n' + out.map(x => '  ' + JSON.stringify(x)).join(',\n') + '\n]\n' };
 }
 
-const PATH_FILE = 'data/content/path-hsk1.txt';
+/** The course files, in path order: each level carries on from the words taught by the one before. */
+const PATH_FILES = [{ file: 'data/content/path-hsk1.txt', level: 1 }, { file: 'data/content/path-hsk2.txt', level: 2 }];
 const PATH_OUT = join(root, 'src/content/generated/path.json');
 /** New words a lesson may teach: 10 is the aim. */
 const LESSON_WORDS = [8, 12];
+
+/**
+ * Finds a word as written in the course files: its characters, or characters=pinyin for one that shares
+ * its characters with another (过=guo, the particle, beside 过 guò).
+ */
+function lookup(written, byHanzi) {
+  const [h, p] = written.split('=');
+  return p ? byHanzi.all.find(w => w.h === h && w.p === p) : byHanzi.get(h);
+}
+/** The words by their characters (a quizzed word before a particle written the same), and all of them. */
+function hanziIndex(words) {
+  const map = new Map();
+  for (const w of words) if (!map.has(w.h) || w.quiz !== false) map.set(w.h, w);
+  return Object.assign(map, { all: words });
+}
 
 /**
  * Parses role-tagged chunks ("我/S 很/A 好/V 。") into chunks of word ids and punctuation.
@@ -196,11 +206,11 @@ function parseChunks(chunkText, byHanzi, where) {
     const [, body, role] = m;
     if (!ROLES.includes(role)) throw new Error(`${where}: unknown role ${role} in "${chunkText}"`);
     const ws = body.split('+').map(h => {
-      const w = byHanzi.get(h);
+      const w = lookup(h, byHanzi);
       if (!w) throw new Error(`${where}: "${h}" is not in the HSK word list ("${chunkText}")`);
       return w.id;
     });
-    text += body.replace(/\+/g, '');
+    text += body.replace(/=[^+]+/g, '').replace(/\+/g, '');
     chunks.push({ role, words: ws });
   }
   return { chunks, punct, text, pattern: chunks.map(c => c.role).join(' ') };
@@ -210,21 +220,42 @@ function parseChunks(chunkText, byHanzi, where) {
  * The path: units (topics) of lessons, each with its new words, a short dialogue and sentences to
  * build. Fails the build if a lesson uses a word that is not an HSK word of the path's level, or
  * not yet taught (in this lesson or an earlier one), teaches a word twice, or teaches a word it
- * never uses.
+ * never uses. `before` is the path so far (another level's), whose words count as taught.
  */
-export function buildPath(words, file = PATH_FILE, level = 1, sizes = LESSON_WORDS) {
-  const byHanzi = new Map();
-  for (const w of words) if (!byHanzi.has(w.h) || w.quiz !== false) byHanzi.set(w.h, w);
+export function buildPath(words, file = PATH_FILES[0].file, level = 1, sizes = LESSON_WORDS, before = { units: [] }) {
+  const byHanzi = hanziIndex(words);
   const byId = new Map(words.map(w => [w.id, w]));
+  // pinyin as said in the sentence, except for a word written with its own
+  const said = (shown, ids) => contextPinyin(shown, byHanzi).map((py, i) => { const w = byId.get(ids[i]); return w && byHanzi.get(w.h) !== w ? w.p : py; });
   const units = [], taught = new Map();           // word id → lesson id
+  for (const u of before.units) for (const l of u.lessons) for (const id of l.words) taught.set(id, l.id);
+  const all = () => [...before.units, ...units];
   let unit = null, lesson = null;
   const lines = readFileSync(join(root, file), 'utf8').split(/\r?\n/);
   const need = (cond, n, msg) => { if (!cond) throw new Error(`${file}:${n}: ${msg}`); };
-  const known = (h, n) => {
-    const w = byHanzi.get(h);
+  const known = (h, n, w = lookup(h, byHanzi)) => {
     need(w, n, `"${h}" is not an HSK word`);
     need(taught.has(w.id), n, `"${h}" is used before it is taught (add it to a "new" line in this lesson or an earlier one)`);
     return w;
+  };
+  /** A line of Chinese, words separated by spaces, as its tokens: known words, names and punctuation. */
+  const spoken = (zh, n) => {
+    // names in braces may contain spaces ({王丽=Wáng Lì})
+    const tokens = zh.match(/\{[^}]*\}|\S+/g).map(t => {
+      if (PUNCT.has(t)) return { p: t };
+      const name = t.match(/^\{(.+)=(.+)\}$/);
+      if (name) return { name: name[1], py: name[2] };
+      const w = known(t, n);
+      lesson.used.add(w.id);
+      return { id: w.id };
+    });
+    // pinyin as said here (不 bú, 一 yí/yì), one per token so punctuation still marks the pauses;
+    // names keep their own
+    const shown = tokens.map(t => t.p ?? t.name ?? byId.get(t.id).h);
+    const py = said(shown, tokens.map(t => t.id));
+    const text = shown.join('');
+    // the id comes from the text, so the same line anywhere on the path shares one recording
+    return { id: 'd' + createHash('sha1').update(text).digest('hex').slice(0, 8), text, tokens: tokens.map((t, k) => (t.p || t.name ? t : { ...t, py: py[k] })) };
   };
   lines.forEach((raw, i) => {
     const n = i + 1, line = raw.trim();
@@ -235,8 +266,8 @@ export function buildPath(words, file = PATH_FILE, level = 1, sizes = LESSON_WOR
     if (kind === 'unit') {
       const [id, title, zh, topic] = parts;
       need(id && title && zh && topic, n, 'a unit needs: id | title | Chinese title | topic');
-      need(!units.some(u => u.id === id), n, `duplicate unit ${id}`);
-      units.push(unit = { id, title, zh, topic, notes: [], lessons: [] });
+      need(!all().some(u => u.id === id), n, `duplicate unit ${id}`);
+      units.push(unit = { id, level, title, zh, topic, notes: [], lessons: [] });
       lesson = null;
     } else if (kind === 'note') {
       need(unit && !lesson, n, 'a culture note belongs to a unit, before its lessons');
@@ -248,12 +279,12 @@ export function buildPath(words, file = PATH_FILE, level = 1, sizes = LESSON_WOR
       need(unit, n, 'a lesson must follow a unit');
       const [id, title] = parts;
       need(id && title, n, 'a lesson needs: id | title');
-      need(!units.some(u => u.lessons.some(l => l.id === id)), n, `duplicate lesson ${id}`);
-      unit.lessons.push(lesson = { id, title, words: [], dialogue: [], builds: [], used: new Set() });
+      need(!all().some(u => u.lessons.some(l => l.id === id)), n, `duplicate lesson ${id}`);
+      unit.lessons.push(lesson = { id, title, words: [], dialogue: [], builds: [], make: [], used: new Set() });
     } else if (kind === 'new') {
       need(lesson, n, '"new" must follow a lesson');
       for (const h of parts[0].split(/\s+/)) {
-        const w = byHanzi.get(h);
+        const w = lookup(h, byHanzi);
         need(w, n, `"${h}" is not an HSK word`);
         need(w.level <= level, n, `"${h}" is HSK ${w.level}, above this path's level ${level}`);
         need(!taught.has(w.id), n, `"${h}" is already taught in ${taught.get(w.id)}`);
@@ -264,40 +295,60 @@ export function buildPath(words, file = PATH_FILE, level = 1, sizes = LESSON_WOR
       need(lesson, n, '"say" must follow a lesson');
       const [who, zh, en] = parts;
       need(who && zh && en, n, 'a dialogue line needs: speaker | Chinese | English');
-      // names in braces may contain spaces ({王丽=Wáng Lì})
-      const tokens = zh.match(/\{[^}]*\}|\S+/g).map(t => {
-        if (PUNCT.has(t)) return { p: t };
-        const name = t.match(/^\{(.+)=(.+)\}$/);
-        if (name) return { name: name[1], py: name[2] };
-        const w = known(t, n);
-        lesson.used.add(w.id);
-        return { id: w.id };
-      });
-      // pinyin as said here (不 bú, 一 yí/yì), one per token so punctuation still marks the pauses;
-      // names keep their own
-      const shown = tokens.map(t => t.p ?? t.name ?? byId.get(t.id).h);
-      const py = contextPinyin(shown, byHanzi);
-      const text = shown.join('');
-      lesson.dialogue.push({ id: 'd' + createHash('sha1').update(text).digest('hex').slice(0, 8), who, en, text, tokens: tokens.map((t, k) => (t.p || t.name ? t : { ...t, py: py[k] })) });
+      const { id, text, tokens } = spoken(zh, n);
+      lesson.dialogue.push({ id, who, en, text, tokens });
+    } else if (kind === 'grammar') {
+      need(lesson, n, '"grammar" must follow a lesson');
+      need(!lesson.grammar, n, `lesson ${lesson.id} already has a grammar card`);
+      const [title, ...text] = parts;
+      need(title && text.length && text.every(Boolean), n, 'a grammar card needs: title | explanation (then any more paragraphs)');
+      lesson.grammar = { title, text, examples: [] };
+    } else if (kind === 'ex') {
+      need(lesson?.grammar, n, '"ex" must follow a "grammar" line');
+      const [zh, en] = parts;
+      need(zh && en, n, 'an example needs: Chinese | English');
+      lesson.grammar.examples.push({ ...spoken(zh, n), en });
+    } else if (kind === 'make') {
+      need(lesson, n, '"make" must follow a lesson');
+      const [zh, en, ...also] = parts;
+      need(zh && en, n, 'a sentence to say needs: Chinese | English (then any other right answers)');
+      const main = spoken(zh, n), others = also.map(a => spoken(a, n).tokens);
+      need(new Set([zh, ...also]).size === also.length + 1, n, 'the same answer twice');
+      lesson.make.push({ ...main, en, ...(others.length ? { also: others } : {}) });
     } else if (kind === 'build') {
       need(lesson, n, '"build" must follow a lesson');
-      const [chunkText, en] = parts;
-      need(chunkText && en, n, 'a sentence to build needs: chunks | English');
+      const [chunkText, en, ...alt] = parts;
+      need(chunkText && en, n, 'a sentence to build needs: chunks | English (then any other valid orders, as roles)');
       const s = parseChunks(chunkText, byHanzi, `${file}:${n}`);
-      for (const c of s.chunks) for (const id of c.words) { known(byId.get(id).h, n); lesson.used.add(id); }
-      const py = contextPinyin(s.chunks.flatMap(c => c.words.map(id => byId.get(id).h)), byHanzi);
+      for (const c of s.chunks) for (const id of c.words) { known(byId.get(id).h, n, byId.get(id)); lesson.used.add(id); }
+      for (const a of alt) {
+        const sorted = t => t.split(' ').sort().join(' ');
+        need(sorted(a) === sorted(s.pattern) && a !== s.pattern, n, `order "${a}" is not another order of ${s.pattern}`);
+        need(new Set(a.split(' ')).size === s.chunks.length, n, 'other orders need each role once');
+      }
+      const ids = s.chunks.flatMap(c => c.words);
+      const py = said(ids.map(id => byId.get(id).h), ids);
       // an id from the text names its recording, and its reviews in Plug
-      lesson.builds.push({ id: 'b' + createHash('sha1').update(s.text).digest('hex').slice(0, 8), text: s.text, en, pattern: s.pattern, chunks: s.chunks, punct: s.punct, py });
+      lesson.builds.push({ id: 'b' + createHash('sha1').update(s.text).digest('hex').slice(0, 8), text: s.text, en, pattern: s.pattern, chunks: s.chunks, punct: s.punct, py, ...(alt.length ? { alt } : {}) });
     } else {
-      need(false, n, `unknown line "${kind}" (expected unit, note, lesson, new, say or build)`);
+      need(false, n, `unknown line "${kind}" (expected unit, note, lesson, new, say, build, grammar, ex or make)`);
     }
   });
   for (const u of units) for (const l of u.lessons) {
     if (l.words.length < sizes[0] || l.words.length > sizes[1]) throw new Error(`${file}: lesson ${l.id} teaches ${l.words.length} words; a lesson teaches ${sizes[0]}–${sizes[1]} (10 is the aim)`);
     for (const id of l.words) if (!l.used.has(id)) throw new Error(`${file}: lesson ${l.id} teaches "${byId.get(id).h}" but never uses it`);
+    if (l.grammar && l.grammar.examples.length < 2) throw new Error(`${file}: the grammar card of ${l.id} needs at least two examples`);
     delete l.used;
   }
   const out = { level, units };
+  return { path: out, json: JSON.stringify(out, null, 1) + '\n' };
+}
+
+/** The whole path: every course file, one after another. */
+export function buildWholePath(words, files = PATH_FILES) {
+  let units = [];
+  for (const { file, level } of files) units = [...units, ...buildPath(words, file, level, LESSON_WORDS, { units }).path.units];
+  const out = { units };
   return { path: out, json: JSON.stringify(out, null, 1) + '\n' };
 }
 
@@ -326,7 +377,7 @@ export function storyTokens(zh, byHanzi, where) {
     for (const text of piece.split(/\s+|(：)/).filter(Boolean)) {
       if (text === '：') { out.push({ p: text }); continue; }
       const bad = [...text].find(c => !/[\u3400-\u9fff]/.test(c) && !PUNCT.has(c));
-      if (bad) throw new Error(`${where}: "${bad}" is not allowed (only characters and 。？！，：; numbers in characters)`);
+      if (bad) throw new Error(`${where}: "${bad}" is not allowed (only characters and 。？！，、：; numbers in characters)`);
       const toks = segment(text, byHanzi);
       if (!toks) {
         // name the first stretch that no run of words can reach
@@ -421,7 +472,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { words, json } = build();
   const { sentences, json: sjson } = buildSentences(words);
   const { list: wotd, json: wjson } = buildWordOfDay(words);
-  const { path, json: pjson } = buildPath(words);
+  const { path, json: pjson } = buildWholePath(words);
   const { stories, json: stjson } = buildStories(words, path);
   const read = f => { try { return readFileSync(f, 'utf8').replace(/\r\n/g, '\n'); } catch { return ''; } };
   if (process.argv.includes('--check')) {

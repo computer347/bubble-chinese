@@ -1,6 +1,8 @@
-import { BUBBLE_PALETTES, type Palette, type CoreMaterial, type Mode } from '../content/palettes';
+import { CLEAR_PALETTES, type Palette, type CoreMaterial, type Mode } from '../content/palettes';
 
-/** The two looks: soft soap bubbles, or ink on paper with paper lanterns. */
+/**
+ * The two looks: Clear (id 'bubble'), a soap bubble on a plain page, or ink on paper with paper lanterns.
+ */
 export type StyleId = 'bubble' | 'ink';
 export const STYLES: readonly StyleId[] = ['bubble', 'ink'];
 
@@ -14,14 +16,18 @@ export interface Theme {
   squash: number;
   /** How far below its centre something hangs (a lantern's tassel), in radii; 1 for a bubble. */
   tail: number;
+  /** How strongly the bubble keeps to the middle of the answers rather than moving to grow (see fitBubble). */
+  stay: number;
   /** Paper grain and aged edges on the wall behind the bubble. */
   paper: boolean;
   /** Fonts for the prompt written on the wall. */
   wallFonts: { latin: string; zh: string };
   /** Colours of the scraps that fly when a film pops. */
   shards: readonly string[];
-  /** The home screen's heading. */
-  homeTitle: string;
+  /** The question's word rides inside the bubble instead of being written on the wall behind it. */
+  wordInside: boolean;
+  /** The bubble's resting height, as a share of the screen's height from its middle. */
+  homeY: number;
 }
 
 /** A glowing silk lantern of one colour. */
@@ -60,16 +66,15 @@ const INK_PALETTES: Record<Mode, readonly Palette[]> = {
 
 export const THEMES: Record<StyleId, Theme> = {
   bubble: {
-    id: 'bubble', name: 'Bubbles', palettes: BUBBLE_PALETTES, squash: 1, tail: 1, paper: false,
-    wallFonts: { latin: '"Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif', zh: '"Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif' },
-    shards: ['#ffffff', '#ffd6f5', '#c9f3ff', '#fff4c2'],
-    homeTitle: 'Pop a bubble to start'
+    id: 'bubble', name: 'Clear', palettes: CLEAR_PALETTES, squash: 1, tail: 1, stay: 0.2, paper: false,
+    wallFonts: { latin: '"Noto Sans", system-ui, sans-serif', zh: '"Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif' },
+    shards: [], wordInside: true, homeY: -0.02
   },
   ink: {
     // tail: bottom cap at 0.83 r, tassel hanging 0.59 r below it
-    id: 'ink', name: 'Ink & lanterns', palettes: INK_PALETTES, squash: 0.86, tail: 1.45, paper: true,
+    id: 'ink', name: 'Ink & lanterns', palettes: INK_PALETTES, squash: 0.86, tail: 1.45, stay: 0, paper: true,
     wallFonts: { latin: '"Cormorant Garamond", Georgia, serif', zh: '"Ma Shan Zheng", "Noto Serif SC", "STKaiti", "KaiTi", serif' },
     shards: ['#1E1A16', '#C62A1F', '#E8B04A', '#F6ECD6'],
-    homeTitle: 'Light a lantern to start'
+    wordInside: false, homeY: -0.09
   }
 };

@@ -24,7 +24,8 @@ export default defineConfig({
       ...devices['Desktop Chrome'],
       viewport: { width: 960, height: 600 },
       launchOptions: {
-        args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+        // no real audio output: headphones would add their own delay to the voice timings
+        args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-audio-output'],
         ...(chromiumPath ? { executablePath: chromiumPath } : {})
       }
     }

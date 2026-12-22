@@ -70,7 +70,7 @@ export const PLUG_ITEMS: readonly PlugItem[] = (() => {
   }
   for (const b of PATH.units.flatMap(u => u.lessons.flatMap(l => l.builds))) {
     if (out.has(b.text) || !b.chunks.every(c => c.role)) continue;
-    out.set(b.text, { id: b.id, level: levelOf(b.chunks), text: b.text, en: b.en, chunks: b.chunks, punct: b.punct, py: b.py, alt: [], stage: stageOf(b.chunks) });
+    out.set(b.text, { id: b.id, level: levelOf(b.chunks), text: b.text, en: b.en, chunks: b.chunks, punct: b.punct, py: b.py, alt: b.alt ?? [], stage: stageOf(b.chunks) });
   }
   return [...out.values()];
 })();
@@ -101,7 +101,7 @@ export const scaffoldOf = (card: Card | undefined): Scaffold => (!card ? 'shape-
 export const fits = (piece: Role | null, socket: Role | null, scaffold: Scaffold): boolean => scaffold === 'none' || piece === socket;
 
 /** The chunk texts in each valid order: the canonical one, then the alternatives (same-role pieces keep their order). */
-export function validOrders(item: PlugItem): string[][] {
+export function validOrders(item: Pick<PlugItem, 'chunks' | 'alt'>): string[][] {
   const canon = item.chunks.map(c => heads(c).join(''));
   const orders = [canon];
   for (const alt of item.alt) {

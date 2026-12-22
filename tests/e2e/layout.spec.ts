@@ -54,6 +54,8 @@ async function check(page: Page, W: number, H: number, where: string, tail = 1):
   let s = await snap(page);
   for (let i = 0; i < 40; i++) {
     await page.waitForTimeout(300);
+    // the bubble only moves when a frame is drawn: on a busy machine two readings with none between look settled
+    await page.evaluate(() => new Promise<void>(done => { let n = 10; const tick = () => { if (--n) requestAnimationFrame(tick); else done(); }; requestAnimationFrame(tick); }));
     const t = await snap(page);
     const since = await page.evaluate(() => { const f = (window.__squish!.snapshot() as unknown as { lastFit: { at: number } | null }).lastFit; return f ? performance.now() - f.at : Infinity; });
     const still = Math.abs(t.ball.r - s.ball.r) < 1 && Math.abs(t.ball.y - s.ball.y) < 3 && since > 600;
@@ -67,11 +69,19 @@ async function check(page: Page, W: number, H: number, where: string, tail = 1):
   }
   // the resting bubble plus 8% for its wobble must stay clear of the answers and the corners
   const { x, y, r } = s.ball, room = r * 1.08;
-  for (const c of [...chips, ...(await rects(page, '.corner .q, .topbar .brand, .topbar .bar-right, .topbar .back'))]) {
+  for (const c of [...chips, ...(await rects(page, '.corner .q, .topbar .brand, .topbar .bar-right, .topbar .back, #forgot'))]) {
     // a lantern's tassel hangs below it
     if (tail > 1 && lineDist(x, y + r * 0.8, y + tail * r, c) < 1) problems.push(`${where}: tassel touches ${c.name}: ball ${x | 0},${y | 0},${r | 0} chip ${c.l | 0},${c.t | 0},${c.r | 0},${c.b | 0}`);
     if (dist(x, y, c) < room) problems.push(`${where}: bubble (r ${r | 0} at ${x | 0},${y | 0}) covers ${c.name} (${c.l | 0},${c.t | 0})-(${c.r | 0},${c.b | 0}); last fit ${await lastFit(page)}`);
   }
+  // no answer lies over the question, the bar's buttons, "I forgot" or another answer
+  const fixed = await rects(page, '#ask, .topbar .bar-right, .topbar .back, #forgot');
+  chips.forEach((c, i) => {
+    for (const f of [...fixed, ...chips.slice(i + 1)]) {
+      const w = Math.min(c.r, f.r) - Math.max(c.l, f.l), h = Math.min(c.b, f.b) - Math.max(c.t, f.t);
+      if (w > 1 && h > 1) problems.push(`${where}: ${c.name} answer overlaps ${f.name} by ${w | 0}x${h | 0}`);
+    }
+  });
   return problems;
 }
 

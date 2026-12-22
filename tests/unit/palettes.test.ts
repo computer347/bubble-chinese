@@ -12,7 +12,8 @@ describe('palettes', () => {
   it('every ground and its text stand well apart, dark on light or light on dark', () => {
     for (const style of STYLES) for (const mode of ['light', 'dark'] as const) {
       const pals = THEMES[style].palettes[mode];
-      expect(pals.length).toBeGreaterThan(1);                     // pops move to another
+      // a popped lantern moves to another ground; Clear keeps its one
+      expect(pals.length).toBeGreaterThan(style === 'ink' ? 1 : 0);
       for (const p of pals) {
         expect(ratio(p.bg, p.ui), `${style} ${mode} ${p.bg}`).toBeGreaterThan(9);
         if (mode === 'dark') expect(lum(p.bg)).toBeLessThan(0.05); else expect(lum(p.bg)).toBeGreaterThan(0.55);

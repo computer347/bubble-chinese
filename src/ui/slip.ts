@@ -27,6 +27,8 @@ export class Slip {
   private word: Word | null = null;
   private example: Sentence | null = null;
   private next: (() => void) | null = null;
+  /** What is still to happen (saying the word, the next bubble): none of it may outlive the slip. */
+  private timers: number[] = [];
   private readonly fortunes = new Bag(FORTUNES);
   private readonly wordsById = new Map(WORDS.map(w => [w.id, w]));
   private readonly noteEl = $('note');
@@ -53,7 +55,7 @@ export class Slip {
     this.slipEl.addEventListener('pointermove', e => {
       if (!dragging) return;
       dy = Math.min(0, e.clientY - startY);
-      gsap.set(this.slipEl, { y: dy, rotation: dy / 40 });
+      gsap.set(this.slipEl, { y: dy, rotation: document.body.classList.contains('style-clear') ? 0 : dy / 40 });
     });
     const end = () => {
       if (!dragging) return;
@@ -74,6 +76,7 @@ export class Slip {
     this.word = word;
     this.next = next;
     this.open = true;
+    this.clearTimers();
     $('result').textContent = result;
     $('fortuneText').textContent = this.fortunes.next();
     $('zhBig').textContent = word.h;
@@ -87,27 +90,46 @@ export class Slip {
     // unfold from the popped core: scale up out of that point, sharpening as it comes
     const r = this.slipEl.getBoundingClientRect();
     const origin = from ? `${from.x - r.left}px ${from.y - r.top}px` : '50% 60%';
-    gsap.fromTo(this.slipEl,
+    if (document.body.classList.contains('style-clear')) this.rise(from);
+    else gsap.fromTo(this.slipEl,
       { scale: 0.06, rotation: -8, y: 0, opacity: 0, filter: 'blur(10px)', transformOrigin: origin },
       { scale: 1, rotation: rand(-2, 2), opacity: 1, filter: 'blur(0px)', duration: reduceMotion ? 0.2 : 1.05, ease: 'elastic.out(1,.55)', clearProps: 'filter' });
     gsap.fromTo(this.nextBtn, { opacity: 0, y: 14 }, { opacity: 1, y: 0, delay: reduceMotion ? 0 : 0.5, duration: 0.45, ease: 'power2.out' });
     sound.paper();
-    setTimeout(() => voice.say(word), 650);
-    setTimeout(() => this.nextBtn.focus({ preventScroll: true }), 80);
+    this.later(() => voice.say(word), 650);
+    this.later(() => this.nextBtn.focus({ preventScroll: true }), 80);
   }
+
+  /** The Clear look: the word grows out of where the bubble was, and what it means follows, line by line. */
+  private rise(from?: { x: number; y: number }): void {
+    const quick = this.d.reduceMotion;
+    const zh = $('zhBig'), rest = this.slipEl.querySelectorAll('.zhinfo, .slip > .hearbtns, .learnrow > .hearbtns, .example, .fortune, .result, .novoice');
+    gsap.killTweensOf([zh, ...rest]);
+    gsap.set(this.slipEl, { clearProps: 'transform,filter,opacity' });
+    const r = zh.getBoundingClientRect();
+    const dx = from ? from.x - r.left - r.width / 2 : 0, dy = from ? from.y - r.top - r.height / 2 : 0;
+    gsap.fromTo(zh, { x: quick ? 0 : dx, y: quick ? 0 : dy, scale: quick ? 1 : 0.7, opacity: 0 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: quick ? 0.15 : 0.7, ease: 'power3.out', clearProps: 'transform' });
+    gsap.to(zh, { opacity: 1, duration: 0.12, overwrite: false });
+    gsap.fromTo(rest, { opacity: 0, y: quick ? 0 : 14 }, { opacity: 1, y: 0, duration: quick ? 0.15 : 0.4, delay: quick ? 0 : 0.3, stagger: quick ? 0 : 0.06, ease: 'power2.out', clearProps: 'transform' });
+  }
+
+  private later(f: () => void, ms: number): void { this.timers.push(window.setTimeout(f, ms)); }
+  private clearTimers(): void { this.timers.forEach(t => clearTimeout(t)); this.timers = []; }
 
   /** Folds the slip away and, a moment later, runs what comes next. */
   close(): void {
     if (!this.open) return;
     this.open = false;
+    this.clearTimers();
     this.d.voice.stop();
     this.highlight(null);
     this.d.sound.paper();
-    gsap.to(this.slipEl, { y: '-=120', rotation: rand(-16, 16), scale: 0.9, opacity: 0, duration: 0.42, ease: 'power2.in' });
-    gsap.to(this.nextBtn, { opacity: 0, duration: 0.25, onComplete: () => { this.noteEl.hidden = true; gsap.set(this.slipEl, { scale: 1, y: 0 }); } });
+    if (document.body.classList.contains('style-clear')) gsap.to(this.slipEl, { y: '-=16', opacity: 0, duration: 0.2, ease: 'power2.in' });
+    else gsap.to(this.slipEl, { y: '-=120', rotation: rand(-16, 16), scale: 0.9, opacity: 0, duration: 0.42, ease: 'power2.in' });
+    gsap.to(this.nextBtn, { opacity: 0, duration: 0.25, onComplete: () => { this.noteEl.hidden = true; gsap.set(this.slipEl, { scale: 1, y: 0, opacity: 1 }); } });
     const next = this.next;
     this.next = null;
-    if (next) setTimeout(next, 250);
+    if (next) this.later(next, 250);
     ($('stage') as HTMLCanvasElement).focus({ preventScroll: true });
   }
 
@@ -115,6 +137,7 @@ export class Slip {
   dismiss(): void {
     this.open = false;
     this.next = null;
+    this.clearTimers();
     this.noteEl.hidden = true;
   }
 

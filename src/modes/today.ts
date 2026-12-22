@@ -19,13 +19,22 @@ function oldestDue(progress: Progress, skill: Skill, words: readonly Word[], now
 }
 
 /** What Today has left: reviews due now (across skills) and new words still allowed today. */
-export function todayLeft(ctx: Pick<ModeContext, 'progress' | 'pool'>, heardPool: readonly Word[], now = new Date()): { due: number; fresh: number } {
+export interface TodayLeft {
+  due: number;
+  fresh: number;
+  /** When the next review after now comes due, if any is waiting. */
+  next: Date | null;
+}
+
+export function todayLeft(ctx: Pick<ModeContext, 'progress' | 'pool'>, heardPool: readonly Word[], now = new Date()): TodayLeft {
   const { progress } = ctx;
   const words = ctx.pool();
   const due = progress.dueCount('words', words, now) + progress.dueCount('listen', heardPool, now);
   const unseen = progress.newCount('words', words);
   const fresh = Math.min(unseen, Math.max(0, progress.data.settings.newPerDay - newToday(progress.log, now)));
-  return { due, fresh };
+  const waiting = [['words', words], ['listen', heardPool]] as const;
+  const times = waiting.flatMap(([skill, from]) => from.map(w => progress.card(skill, w.id)?.due.getTime() ?? 0)).filter(t => t > now.getTime());
+  return { due, fresh, next: times.length ? new Date(times.reduce((a, b) => Math.min(a, b))) : null };
 }
 
 /**
@@ -50,8 +59,10 @@ export class TodayMode extends LayeredMode {
     // the review that has waited longest, in any skill
     let skill: Skill | null = null, t = Infinity;
     for (const s of SKILLS) { const d = oldestDue(progress, s, from[s], now); if (d < t) { t = d; skill = s; } }
-    if (skill === 'listen') return { word: this.listening.pick(this.scheduler, heard), skill };
-    if (skill === 'words') return { word: this.scheduler.next(words, progress.cards('words'), now), skill };
+    // only the due ones: given the whole pool, the scheduler would fill in with new words past the limit
+    const dueIn = (s: Skill) => from[s].filter(w => { const c = progress.card(s, w.id); return c && c.due <= now; });
+    if (skill === 'listen') return { word: this.listening.pick(this.scheduler, dueIn('listen')), skill };
+    if (skill === 'words') return { word: this.scheduler.next(dueIn('words'), progress.cards('words'), now), skill };
     // then new words, up to the day's limit
     if (todayLeft(this.ctx, heard, now).fresh > 0) {
       // new words in path order: the next lesson's first, then the rest of the level
@@ -73,5 +84,4 @@ export class TodayMode extends LayeredMode {
   protected onForgot(q: Question): void { if (this.hearing) this.listening.replay(true); else super.onForgot(q); }
   protected onLayerDone(q: Question, firstTry: boolean): void { if (this.hearing) this.listening.onLayerDone(q, firstTry); }
   protected label() { return { en: 'Today', zh: '今天', py: 'jīntiān' }; }
-  protected title(w: Word): string { return this.hearing ? Listening.title : super.title(w); }
 }

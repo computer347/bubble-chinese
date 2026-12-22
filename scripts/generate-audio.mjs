@@ -21,10 +21,10 @@ const WORDS = JSON.parse(readFileSync(join(root, 'src/content/generated/hsk.json
 const MANIFEST = join(root, 'src/content/generated/audio.json');
 const SENTENCES = JSON.parse(readFileSync(join(root, 'src/content/generated/sentences.json'), 'utf8'));
 const SENTENCE_MANIFEST = join(root, 'src/content/generated/sentence-audio.json');
-// the path's dialogue lines, recorded like sentences: one entry per distinct line, its HSK words
+// the path's spoken lines (dialogue, grammar examples, sentences to say), recorded like sentences: one entry per distinct line, its HSK words
 // listed for pinning readings (names are left to the voice)
 const PATH = JSON.parse(readFileSync(join(root, 'src/content/generated/path.json'), 'utf8'));
-const DIALOGUE = [...new Map(PATH.units.flatMap(u => u.lessons.flatMap(l => l.dialogue)).map(d => [d.id, {
+const DIALOGUE = [...new Map(PATH.units.flatMap(u => u.lessons.flatMap(l => [...l.dialogue, ...(l.grammar?.examples ?? []), ...l.make])).map(d => [d.id, {
   id: d.id, text: d.text, chunks: [{ role: null, words: d.tokens.filter(t => t.id).map(t => t.id) }]
 }])).values()];
 // the stories' sentences, the same way
